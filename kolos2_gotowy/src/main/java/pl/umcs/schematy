@@ -1,0 +1,56 @@
+Łączenie z bazą SQLite
+
+import java.sql.*;
+
+public class DatabaseHandler {
+
+    private Connection connection;
+
+    public DatabaseHandler() throws SQLException {
+
+        connection = DriverManager.getConnection(jdbc:sqlite:nazwaBazy.db");
+
+    }
+}
+
+
+Odczyt danych z bazy (SELECT)
+
+String sql = "...";
+
+PreparedStatement statement = connection.prepareStatement(sql);
+
+ResultSet result = statement.executeQuery();
+
+while(result.next()){
+    ...
+}
+
+
+Aktualizacja danych (UPDATE)
+
+String sql = "...";
+
+PreparedStatement statement = connection.prepareStatement(sql);
+
+statement.setInt(...);
+
+statement.executeUpdate();
+
+
+
+public class Child extends Parent {
+
+    public Child(...) {
+
+        super(...);
+
+    }
+
+    @Override
+    void metoda(){
+
+    }
+
+}
+
