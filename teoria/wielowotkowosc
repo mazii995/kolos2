@@ -1,0 +1,1298 @@
+WIELOWĄTKOWOŚĆ W JAVIE
+1. Co to jest wątek?
+
+Wątek to część programu, która może wykonywać się „równolegle” z innymi częściami programu.
+
+Normalnie program działa po kolei:
+
+linia 1
+linia 2
+linia 3
+
+A przy wątkach może być tak:
+
+wątek 1 robi swoje
+wątek 2 robi swoje
+wątek 3 robi swoje
+
+Przykłady użycia:
+
+czat
+serwer obsługujący wielu klientów
+pobieranie pliku
+animacja
+timer
+gry
+aplikacje okienkowe
+liczenie w tle
+2. Najważniejsze klasy i interfejsy
+Thread
+Runnable
+synchronized
+Lock
+ReentrantLock
+ExecutorService
+Callable
+Future
+3. Sposób 1 — dziedziczenie po Thread
+class MyThread extends Thread {
+
+    @Override
+    public void run() {
+        System.out.println("Działa wątek");
+    }
+}
+
+Uruchomienie:
+
+MyThread thread = new MyThread();
+thread.start();
+
+Całość:
+
+public class Main {
+    public static void main(String[] args) {
+
+        MyThread thread = new MyThread();
+
+        thread.start();
+
+        System.out.println("Działa main");
+    }
+}
+
+class MyThread extends Thread {
+
+    @Override
+    public void run() {
+        System.out.println("Działa wątek");
+    }
+}
+4. Bardzo ważne: start() a run()
+Dobrze
+thread.start();
+
+start() uruchamia nowy wątek.
+
+Źle
+thread.run();
+
+run() wykona kod normalnie, bez nowego wątku.
+
+Zapamiętaj:
+
+start() = nowy wątek
+run() = zwykłe wywołanie metody
+5. Sposób 2 — Runnable
+
+To jest najczęściej lepszy sposób.
+
+class MyTask implements Runnable {
+
+    @Override
+    public void run() {
+        System.out.println("Działa Runnable");
+    }
+}
+
+Uruchomienie:
+
+Thread thread = new Thread(new MyTask());
+thread.start();
+
+Całość:
+
+public class Main {
+    public static void main(String[] args) {
+
+        Thread thread = new Thread(new MyTask());
+
+        thread.start();
+    }
+}
+
+class MyTask implements Runnable {
+
+    @Override
+    public void run() {
+        System.out.println("Działa Runnable");
+    }
+}
+6. Sposób 3 — lambda
+
+Jeśli kod jest krótki:
+
+Thread thread = new Thread(() -> {
+    System.out.println("Działa wątek");
+});
+
+thread.start();
+7. Kilka wątków naraz
+public class Main {
+    public static void main(String[] args) {
+
+        Thread t1 = new Thread(() -> {
+            for (int i = 1; i <= 5; i++) {
+                System.out.println("Wątek 1: " + i);
+            }
+        });
+
+        Thread t2 = new Thread(() -> {
+            for (int i = 1; i <= 5; i++) {
+                System.out.println("Wątek 2: " + i);
+            }
+        });
+
+        t1.start();
+        t2.start();
+    }
+}
+
+Wynik może być różny, np.:
+
+Wątek 1: 1
+Wątek 2: 1
+Wątek 2: 2
+Wątek 1: 2
+
+Bo system sam decyduje, który wątek działa w danym momencie.
+
+8. Najważniejsze metody Thread
+start()
+run()
+sleep(milliseconds)
+join()
+interrupt()
+isAlive()
+getName()
+setName()
+currentThread()
+9. sleep()
+
+Zatrzymuje aktualny wątek na określony czas.
+
+Thread.sleep(1000);
+
+1000 ms = 1 sekunda.
+
+Przykład:
+
+public class Main {
+    public static void main(String[] args) {
+
+        Thread thread = new Thread(() -> {
+            for (int i = 1; i <= 5; i++) {
+                System.out.println(i);
+
+                try {
+                    Thread.sleep(1000);
+                } catch (InterruptedException e) {
+                    System.out.println("Przerwano wątek");
+                }
+            }
+        });
+
+        thread.start();
+    }
+}
+10. Dlaczego sleep() ma try-catch?
+
+Bo sleep() może rzucić:
+
+InterruptedException
+
+Czyli wątek może zostać przerwany.
+
+Schemat:
+
+try {
+    Thread.sleep(1000);
+} catch (InterruptedException e) {
+    e.printStackTrace();
+}
+11. join()
+
+join() każe jednemu wątkowi poczekać, aż drugi się skończy.
+
+Przykład:
+
+thread.join();
+
+Czyli:
+
+czekaj, aż thread zakończy działanie
+Gotowiec z join
+public class Main {
+    public static void main(String[] args) throws InterruptedException {
+
+        Thread thread = new Thread(() -> {
+            for (int i = 1; i <= 5; i++) {
+                System.out.println("Wątek: " + i);
+            }
+        });
+
+        thread.start();
+
+        thread.join();
+
+        System.out.println("Wątek zakończony, teraz main działa dalej");
+    }
+}
+
+Bez join() main może skończyć się wcześniej.
+
+12. isAlive()
+
+Sprawdza, czy wątek nadal działa.
+
+if (thread.isAlive()) {
+    System.out.println("Wątek działa");
+}
+13. Nazwa wątku
+Thread thread = new Thread(() -> {
+    System.out.println(Thread.currentThread().getName());
+});
+
+thread.setName("Mój wątek");
+
+thread.start();
+14. Thread.currentThread()
+
+Zwraca aktualnie działający wątek.
+
+Thread.currentThread().getName()
+
+Przykład:
+
+System.out.println("Działa: " + Thread.currentThread().getName());
+15. Przekazywanie danych do wątku
+Przez konstruktor
+class MyTask implements Runnable {
+
+    private String name;
+
+    public MyTask(String name) {
+        this.name = name;
+    }
+
+    @Override
+    public void run() {
+        System.out.println("Cześć " + name);
+    }
+}
+
+Uruchomienie:
+
+Thread thread = new Thread(new MyTask("Klaudia"));
+thread.start();
+Całość
+public class Main {
+    public static void main(String[] args) {
+
+        Thread thread = new Thread(new MyTask("Ala"));
+
+        thread.start();
+    }
+}
+
+class MyTask implements Runnable {
+
+    private String name;
+
+    public MyTask(String name) {
+        this.name = name;
+    }
+
+    @Override
+    public void run() {
+        System.out.println("Witaj, " + name);
+    }
+}
+16. Wątek z tablicą
+public class Main {
+    public static void main(String[] args) {
+
+        int[] numbers = {1, 2, 3, 4, 5};
+
+        Thread thread = new Thread(() -> {
+            for (int number : numbers) {
+                System.out.println(number);
+            }
+        });
+
+        thread.start();
+    }
+}
+17. Gotowiec: kilka wątków z numerami
+public class Main {
+    public static void main(String[] args) {
+
+        for (int i = 1; i <= 5; i++) {
+            int threadNumber = i;
+
+            Thread thread = new Thread(() -> {
+                System.out.println("Wątek numer: " + threadNumber);
+            });
+
+            thread.start();
+        }
+    }
+}
+
+Ważne:
+
+int threadNumber = i;
+
+Robimy dodatkową zmienną, bo lambda potrzebuje wartości stałej dla danego obiegu pętli.
+
+18. Problem współdzielenia danych
+
+Jeśli dwa wątki zmieniają tę samą zmienną, może powstać błąd.
+
+Przykład:
+
+counter++;
+
+To wygląda jak jedna operacja, ale naprawdę to kilka kroków:
+
+1. odczytaj counter
+2. dodaj 1
+3. zapisz counter
+
+Dwa wątki mogą się „wtrącić” sobie nawzajem.
+
+19. Race condition
+
+Race condition to sytuacja, gdy wynik programu zależy od kolejności działania wątków.
+
+Przykład:
+
+public class Main {
+
+    static int counter = 0;
+
+    public static void main(String[] args) throws InterruptedException {
+
+        Thread t1 = new Thread(() -> {
+            for (int i = 0; i < 10000; i++) {
+                counter++;
+            }
+        });
+
+        Thread t2 = new Thread(() -> {
+            for (int i = 0; i < 10000; i++) {
+                counter++;
+            }
+        });
+
+        t1.start();
+        t2.start();
+
+        t1.join();
+        t2.join();
+
+        System.out.println(counter);
+    }
+}
+
+Teoretycznie wynik powinien być:
+
+20000
+
+Ale czasem może być mniej, bo wątki nadpisują sobie wynik.
+
+20. synchronized
+
+synchronized blokuje dostęp do fragmentu kodu dla wielu wątków naraz.
+
+Czyli tylko jeden wątek może wejść do danego fragmentu w danym momencie.
+
+synchronized metoda
+public synchronized void increment() {
+    counter++;
+}
+Gotowiec synchronized
+public class Main {
+
+    static Counter counter = new Counter();
+
+    public static void main(String[] args) throws InterruptedException {
+
+        Thread t1 = new Thread(() -> {
+            for (int i = 0; i < 10000; i++) {
+                counter.increment();
+            }
+        });
+
+        Thread t2 = new Thread(() -> {
+            for (int i = 0; i < 10000; i++) {
+                counter.increment();
+            }
+        });
+
+        t1.start();
+        t2.start();
+
+        t1.join();
+        t2.join();
+
+        System.out.println(counter.getValue());
+    }
+}
+
+class Counter {
+
+    private int value = 0;
+
+    public synchronized void increment() {
+        value++;
+    }
+
+    public int getValue() {
+        return value;
+    }
+}
+
+Teraz wynik powinien być poprawny:
+
+20000
+21. synchronized blok
+
+Można synchronizować tylko fragment kodu.
+
+synchronized (lock) {
+    counter++;
+}
+
+Gotowiec:
+
+public class Main {
+
+    static int counter = 0;
+    static final Object lock = new Object();
+
+    public static void main(String[] args) throws InterruptedException {
+
+        Thread t1 = new Thread(() -> {
+            for (int i = 0; i < 10000; i++) {
+                synchronized (lock) {
+                    counter++;
+                }
+            }
+        });
+
+        Thread t2 = new Thread(() -> {
+            for (int i = 0; i < 10000; i++) {
+                synchronized (lock) {
+                    counter++;
+                }
+            }
+        });
+
+        t1.start();
+        t2.start();
+
+        t1.join();
+        t2.join();
+
+        System.out.println(counter);
+    }
+}
+22. Co to jest lock?
+
+Lock to obiekt, na którym robimy blokadę.
+
+static final Object lock = new Object();
+
+Potem:
+
+synchronized (lock) {
+    // tylko jeden wątek naraz
+}
+23. ReentrantLock
+
+To inny sposób blokowania.
+
+Import:
+
+import java.util.concurrent.locks.Lock;
+import java.util.concurrent.locks.ReentrantLock;
+
+Schemat:
+
+Lock lock = new ReentrantLock();
+
+lock.lock();
+
+try {
+    // kod chroniony
+} finally {
+    lock.unlock();
+}
+Gotowiec ReentrantLock
+import java.util.concurrent.locks.Lock;
+import java.util.concurrent.locks.ReentrantLock;
+
+public class Main {
+
+    static int counter = 0;
+    static Lock lock = new ReentrantLock();
+
+    public static void main(String[] args) throws InterruptedException {
+
+        Thread t1 = new Thread(new Task());
+        Thread t2 = new Thread(new Task());
+
+        t1.start();
+        t2.start();
+
+        t1.join();
+        t2.join();
+
+        System.out.println(counter);
+    }
+
+    static class Task implements Runnable {
+
+        @Override
+        public void run() {
+            for (int i = 0; i < 10000; i++) {
+                lock.lock();
+
+                try {
+                    counter++;
+                } finally {
+                    lock.unlock();
+                }
+            }
+        }
+    }
+}
+24. Dlaczego unlock w finally?
+
+Bo nawet jeśli w kodzie wystąpi błąd, blokada musi zostać zdjęta.
+
+finally {
+    lock.unlock();
+}
+
+Gdyby tego nie było, inny wątek mógłby czekać wiecznie.
+
+25. volatile
+
+volatile mówi, że zmienna ma być zawsze czytana z pamięci głównej.
+
+Przydatne np. przy fladze zatrzymania wątku.
+
+private static volatile boolean running = true;
+
+Przykład:
+
+public class Main {
+
+    private static volatile boolean running = true;
+
+    public static void main(String[] args) throws InterruptedException {
+
+        Thread thread = new Thread(() -> {
+            while (running) {
+                System.out.println("Wątek działa");
+            }
+        });
+
+        thread.start();
+
+        Thread.sleep(1000);
+
+        running = false;
+    }
+}
+26. interrupt()
+
+interrupt() służy do przerwania wątku.
+
+thread.interrupt();
+
+Przykład:
+
+public class Main {
+    public static void main(String[] args) throws InterruptedException {
+
+        Thread thread = new Thread(() -> {
+            while (!Thread.currentThread().isInterrupted()) {
+                System.out.println("Działa");
+            }
+
+            System.out.println("Wątek zakończony");
+        });
+
+        thread.start();
+
+        Thread.sleep(1000);
+
+        thread.interrupt();
+    }
+}
+27. Daemon thread
+
+Wątek daemon to wątek pomocniczy.
+
+Jeśli działają tylko wątki daemon, program się kończy.
+
+thread.setDaemon(true);
+
+Przykład:
+
+Thread thread = new Thread(() -> {
+    while (true) {
+        System.out.println("Daemon działa");
+    }
+});
+
+thread.setDaemon(true);
+thread.start();
+28. ExecutorService
+
+Nowoczesny sposób obsługi wielu zadań.
+
+Zamiast ręcznie tworzyć dużo wątków, używa się puli wątków.
+
+Import:
+
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+FixedThreadPool
+ExecutorService executor = Executors.newFixedThreadPool(3);
+
+Oznacza:
+
+stwórz pulę 3 wątków
+Gotowiec ExecutorService
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+public class Main {
+    public static void main(String[] args) {
+
+        ExecutorService executor = Executors.newFixedThreadPool(3);
+
+        for (int i = 1; i <= 10; i++) {
+            int taskNumber = i;
+
+            executor.submit(() -> {
+                System.out.println("Zadanie " + taskNumber
+                        + " wykonuje " + Thread.currentThread().getName());
+            });
+        }
+
+        executor.shutdown();
+    }
+}
+29. Metody ExecutorService
+submit(task)
+execute(task)
+shutdown()
+shutdownNow()
+isShutdown()
+isTerminated()
+execute()
+
+Uruchamia zadanie, ale nic nie zwraca.
+
+executor.execute(() -> {
+    System.out.println("Zadanie");
+});
+submit()
+
+Uruchamia zadanie i może zwrócić Future.
+
+executor.submit(() -> {
+    System.out.println("Zadanie");
+});
+shutdown()
+
+Kończy przyjmowanie nowych zadań.
+
+executor.shutdown();
+30. Callable i Future
+
+Runnable nic nie zwraca.
+
+Callable może zwrócić wynik.
+
+Callable
+Callable<Integer> task = () -> {
+    return 5 + 10;
+};
+Future
+
+Future przechowuje wynik, który pojawi się później.
+
+Future<Integer> future = executor.submit(task);
+
+int result = future.get();
+Gotowiec Callable + Future
+import java.util.concurrent.*;
+
+public class Main {
+    public static void main(String[] args) throws Exception {
+
+        ExecutorService executor = Executors.newSingleThreadExecutor();
+
+        Callable<Integer> task = () -> {
+            return 10 + 20;
+        };
+
+        Future<Integer> future = executor.submit(task);
+
+        int result = future.get();
+
+        System.out.println("Wynik: " + result);
+
+        executor.shutdown();
+    }
+}
+31. wait(), notify(), notifyAll()
+
+To metody do komunikacji między wątkami.
+
+Muszą być używane wewnątrz:
+
+synchronized
+
+Metody:
+
+wait()
+notify()
+notifyAll()
+Znaczenie
+wait()
+
+wątek czeka.
+
+notify()
+
+budzi jeden czekający wątek.
+
+notifyAll()
+
+budzi wszystkie czekające wątki.
+
+Gotowiec producent-konsument
+import java.util.LinkedList;
+import java.util.Queue;
+
+public class Main {
+    public static void main(String[] args) {
+
+        Buffer buffer = new Buffer();
+
+        Thread producer = new Thread(() -> {
+            for (int i = 1; i <= 5; i++) {
+                buffer.produce(i);
+            }
+        });
+
+        Thread consumer = new Thread(() -> {
+            for (int i = 1; i <= 5; i++) {
+                buffer.consume();
+            }
+        });
+
+        producer.start();
+        consumer.start();
+    }
+}
+
+class Buffer {
+
+    private Queue<Integer> queue = new LinkedList<>();
+    private int capacity = 2;
+
+    public synchronized void produce(int value) {
+        while (queue.size() == capacity) {
+            try {
+                wait();
+            } catch (InterruptedException e) {
+                return;
+            }
+        }
+
+        queue.add(value);
+        System.out.println("Wyprodukowano: " + value);
+
+        notifyAll();
+    }
+
+    public synchronized int consume() {
+        while (queue.isEmpty()) {
+            try {
+                wait();
+            } catch (InterruptedException e) {
+                return -1;
+            }
+        }
+
+        int value = queue.poll();
+        System.out.println("Pobrano: " + value);
+
+        notifyAll();
+
+        return value;
+    }
+}
+32. Deadlock
+
+Deadlock to zakleszczenie.
+
+Dwa wątki czekają na siebie nawzajem i program stoi.
+
+Przykład logiczny:
+
+Wątek 1 ma blokadę A i czeka na B.
+Wątek 2 ma blokadę B i czeka na A.
+
+Program nie ruszy dalej.
+
+33. Jak unikać deadlocka?
+1. Nie blokuj wielu zasobów naraz, jeśli nie musisz.
+2. Zawsze blokuj zasoby w tej samej kolejności.
+3. Używaj timeoutów.
+4. Nie trzymaj locka za długo.
+34. AtomicInteger
+
+Do bezpiecznego licznika można użyć:
+
+AtomicInteger
+
+Import:
+
+import java.util.concurrent.atomic.AtomicInteger;
+Gotowiec AtomicInteger
+import java.util.concurrent.atomic.AtomicInteger;
+
+public class Main {
+
+    static AtomicInteger counter = new AtomicInteger(0);
+
+    public static void main(String[] args) throws InterruptedException {
+
+        Thread t1 = new Thread(() -> {
+            for (int i = 0; i < 10000; i++) {
+                counter.incrementAndGet();
+            }
+        });
+
+        Thread t2 = new Thread(() -> {
+            for (int i = 0; i < 10000; i++) {
+                counter.incrementAndGet();
+            }
+        });
+
+        t1.start();
+        t2.start();
+
+        t1.join();
+        t2.join();
+
+        System.out.println(counter.get());
+    }
+}
+35. Metody AtomicInteger
+get()
+set(value)
+incrementAndGet()
+getAndIncrement()
+decrementAndGet()
+addAndGet(value)
+compareAndSet(expected, newValue)
+36. Thread-safe kolekcje
+
+Zwykłe kolekcje typu:
+
+ArrayList
+HashMap
+
+nie zawsze są bezpieczne dla wielu wątków.
+
+Bezpieczniejsze:
+
+ConcurrentHashMap
+CopyOnWriteArrayList
+BlockingQueue
+37. BlockingQueue
+
+Bardzo dobra do producent-konsument.
+
+BlockingQueue<Integer> queue = new ArrayBlockingQueue<>(10);
+
+Metody:
+
+put()
+take()
+offer()
+poll()
+Gotowiec BlockingQueue
+import java.util.concurrent.*;
+
+public class Main {
+    public static void main(String[] args) {
+
+        BlockingQueue<Integer> queue = new ArrayBlockingQueue<>(2);
+
+        Thread producer = new Thread(() -> {
+            try {
+                for (int i = 1; i <= 5; i++) {
+                    queue.put(i);
+                    System.out.println("Dodano: " + i);
+                }
+            } catch (InterruptedException e) {
+                System.out.println("Producer przerwany");
+            }
+        });
+
+        Thread consumer = new Thread(() -> {
+            try {
+                for (int i = 1; i <= 5; i++) {
+                    int value = queue.take();
+                    System.out.println("Pobrano: " + value);
+                }
+            } catch (InterruptedException e) {
+                System.out.println("Consumer przerwany");
+            }
+        });
+
+        producer.start();
+        consumer.start();
+    }
+}
+38. Wątki w serwerze
+
+Przy serwerach sieciowych wątki są bardzo ważne.
+
+Bez wątków serwer obsłuży tylko jednego klienta naraz.
+
+Schemat:
+
+while (true) {
+    Socket socket = serverSocket.accept();
+
+    Thread thread = new Thread(new ClientHandler(socket));
+
+    thread.start();
+}
+Gotowiec serwera wielowątkowego
+import java.io.*;
+import java.net.*;
+
+public class Server {
+
+    public static void main(String[] args) throws IOException {
+
+        ServerSocket serverSocket = new ServerSocket(5000);
+
+        while (true) {
+            Socket socket = serverSocket.accept();
+
+            Thread thread = new Thread(new ClientHandler(socket));
+
+            thread.start();
+        }
+    }
+}
+
+class ClientHandler implements Runnable {
+
+    private Socket socket;
+
+    public ClientHandler(Socket socket) {
+        this.socket = socket;
+    }
+
+    @Override
+    public void run() {
+        try {
+            BufferedReader input = new BufferedReader(
+                    new InputStreamReader(socket.getInputStream())
+            );
+
+            PrintWriter output = new PrintWriter(
+                    socket.getOutputStream(),
+                    true
+            );
+
+            String message;
+
+            while ((message = input.readLine()) != null) {
+                output.println("Odebrano: " + message);
+            }
+
+            socket.close();
+
+        } catch (IOException e) {
+            System.out.println("Błąd klienta");
+        }
+    }
+}
+39. Wątki w Swingu
+
+W Swingu GUI działa na specjalnym wątku:
+
+Event Dispatch Thread
+
+Długich operacji nie powinno się robić bezpośrednio w kliknięciu przycisku, bo okno się zawiesi.
+
+Źle
+button.addActionListener(e -> {
+    // długa operacja
+    Thread.sleep(10000);
+});
+
+To zawiesi GUI.
+
+Lepiej
+button.addActionListener(e -> {
+    Thread thread = new Thread(() -> {
+        // długa operacja
+    });
+
+    thread.start();
+});
+40. SwingUtilities.invokeLater
+
+GUI powinno być tworzone przez:
+
+SwingUtilities.invokeLater(() -> {
+    new MyWindow();
+});
+
+Przykład:
+
+public static void main(String[] args) {
+    SwingUtilities.invokeLater(() -> {
+        new App();
+    });
+}
+41. SwingWorker
+
+Lepszy sposób na pracę w tle w Swingu.
+
+SwingWorker<Void, Void> worker = new SwingWorker<>() {
+    @Override
+    protected Void doInBackground() {
+        // praca w tle
+        return null;
+    }
+
+    @Override
+    protected void done() {
+        // po zakończeniu
+    }
+};
+
+worker.execute();
+42. Gotowiec SwingWorker
+import javax.swing.*;
+import java.awt.*;
+
+public class App extends JFrame {
+
+    private JLabel label;
+
+    public App() {
+        setTitle("SwingWorker");
+        setSize(300, 200);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
+        JButton button = new JButton("Start");
+        label = new JLabel("Czekam");
+
+        button.addActionListener(e -> {
+            SwingWorker<Void, Void> worker = new SwingWorker<>() {
+                @Override
+                protected Void doInBackground() throws Exception {
+                    Thread.sleep(3000);
+                    return null;
+                }
+
+                @Override
+                protected void done() {
+                    label.setText("Gotowe");
+                }
+            };
+
+            worker.execute();
+        });
+
+        setLayout(new FlowLayout());
+        add(button);
+        add(label);
+
+        setVisible(true);
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> new App());
+    }
+}
+43. Najważniejsze gotowe schematy
+Utworzenie wątku
+Thread thread = new Thread(() -> {
+    // kod wątku
+});
+
+thread.start();
+Wątek z Runnable
+class Task implements Runnable {
+
+    @Override
+    public void run() {
+        // kod
+    }
+}
+
+Thread thread = new Thread(new Task());
+thread.start();
+Czekanie na wątek
+thread.start();
+thread.join();
+Sleep
+try {
+    Thread.sleep(1000);
+} catch (InterruptedException e) {
+    e.printStackTrace();
+}
+Synchronizacja metody
+public synchronized void method() {
+    // tylko jeden wątek naraz
+}
+Synchronizacja bloku
+synchronized (lock) {
+    // kod chroniony
+}
+Lock
+lock.lock();
+
+try {
+    // kod
+} finally {
+    lock.unlock();
+}
+ExecutorService
+ExecutorService executor = Executors.newFixedThreadPool(3);
+
+executor.submit(() -> {
+    // zadanie
+});
+
+executor.shutdown();
+44. Najważniejszy gotowiec na kolokwium
+public class Main {
+
+    static int counter = 0;
+    static final Object lock = new Object();
+
+    public static void main(String[] args) throws InterruptedException {
+
+        Thread t1 = new Thread(new Task());
+        Thread t2 = new Thread(new Task());
+
+        t1.start();
+        t2.start();
+
+        t1.join();
+        t2.join();
+
+        System.out.println("Wynik: " + counter);
+    }
+
+    static class Task implements Runnable {
+
+        @Override
+        public void run() {
+            for (int i = 0; i < 10000; i++) {
+                synchronized (lock) {
+                    counter++;
+                }
+            }
+        }
+    }
+}
+45. Miniściąga końcowa
+Thread
+
+klasa reprezentująca wątek.
+
+Runnable
+
+interfejs z metodą run().
+
+start()
+
+uruchamia nowy wątek.
+
+run()
+
+kod wykonywany przez wątek.
+
+sleep()
+
+usypia wątek.
+
+join()
+
+czeka na zakończenie wątku.
+
+synchronized
+
+chroni dane przed jednoczesnym dostępem.
+
+Lock
+
+ręczna blokada.
+
+ExecutorService
+
+pula wątków.
+
+Callable
+
+zadanie zwracające wynik.
+
+Future
+
+wynik zadania z przyszłości.
+
+volatile
+
+zmienna widoczna poprawnie między wątkami.
+
+AtomicInteger
+
+bezpieczny licznik.
+
+46. Co trzeba zapamiętać najbardziej?
+1. Wątek pozwala wykonywać kod równolegle.
+2. Tworzymy go przez Thread albo Runnable.
+3. Uruchamiamy przez start(), nie przez run().
+4. sleep() zatrzymuje wątek na chwilę.
+5. join() czeka na koniec wątku.
+6. Przy wspólnej zmiennej może być race condition.
+7. Do ochrony danych używamy synchronized albo Lock.
+8. W serwerach każdy klient często dostaje osobny wątek.
+9. W Swingu długie operacje trzeba robić w tle.
+10. ExecutorService to wygodna pula wątków.
+
+Najważniejszy schemat:
+
+Thread thread = new Thread(() -> {
+    // kod wątku
+});
+
+thread.start();
+
+I najważniejszy schemat ochrony danych:
+
+synchronized (lock) {
+    // kod zmieniający wspólne dane
+}

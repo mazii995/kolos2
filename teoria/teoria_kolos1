@@ -1,0 +1,1361 @@
+ZBIORCZA NOTATKA JAVA — OOP, PLIKI, WYJĄTKI, FUNKCYJNE, GENERYKI
+1. KLASY I OBIEKTY
+Co to jest klasa?
+
+Klasa to szablon/przepis na obiekt.
+
+Przykład:
+
+public class Person {
+    String name;
+    int age;
+}
+
+To znaczy: każda osoba ma name i age.
+
+Co to jest obiekt?
+
+Obiekt to konkretny egzemplarz klasy.
+
+Person person = new Person();
+person.name = "Ala";
+person.age = 20;
+
+Czyli:
+
+Person = klasa
+person = obiekt
+Schemat klasy
+public class NazwaKlasy {
+
+    // pola
+    private String name;
+    private int age;
+
+    // konstruktor
+    public NazwaKlasy(String name, int age) {
+        this.name = name;
+        this.age = age;
+    }
+
+    // metody
+    public void showInfo() {
+        System.out.println(name + " " + age);
+    }
+}
+Schemat tworzenia obiektu
+NazwaKlasy obiekt = new NazwaKlasy(argumenty);
+
+Przykład:
+
+Person person = new Person("Ala", 20);
+2. ENKAPSULACJA I KONSTRUKTORY
+Enkapsulacja
+
+Enkapsulacja oznacza ukrywanie pól klasy i dostęp do nich przez metody.
+
+Zamiast:
+
+person.age = -100;
+
+robimy:
+
+person.setAge(20);
+Dlaczego pola dajemy private?
+
+Bo chronimy dane przed błędnym użyciem.
+
+private String name;
+private int age;
+Getter
+
+Getter służy do pobierania wartości.
+
+public String getName() {
+    return name;
+}
+Setter
+
+Setter służy do ustawiania wartości.
+
+public void setName(String name) {
+    this.name = name;
+}
+Setter z walidacją
+public void setAge(int age) {
+    if (age >= 0) {
+        this.age = age;
+    } else {
+        System.out.println("Wiek nie może być ujemny");
+    }
+}
+Konstruktor
+
+Konstruktor tworzy obiekt i ustawia dane początkowe.
+
+public Person(String name, int age) {
+    this.name = name;
+    this.age = age;
+}
+Pełny schemat klasy z enkapsulacją
+public class Person {
+
+    private String name;
+    private int age;
+
+    public Person(String name, int age) {
+        this.name = name;
+        setAge(age);
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public int getAge() {
+        return age;
+    }
+
+    public void setAge(int age) {
+        if (age >= 0) {
+            this.age = age;
+        }
+    }
+
+    public void showInfo() {
+        System.out.println(name + ", wiek: " + age);
+    }
+}
+this
+
+this oznacza „ten aktualny obiekt”.
+
+this.name = name;
+
+Czyli:
+
+pole klasy name = argument konstruktora name
+3. DZIEDZICZENIE
+Co to jest dziedziczenie?
+
+Dziedziczenie oznacza, że jedna klasa przejmuje pola i metody drugiej klasy.
+
+class Dog extends Animal
+
+Czyli:
+
+Dog jest Animal
+Pies dziedziczy po zwierzęciu
+Klasa bazowa / rodzic
+public class Animal {
+
+    protected String name;
+
+    public Animal(String name) {
+        this.name = name;
+    }
+
+    public void eat() {
+        System.out.println(name + " je");
+    }
+}
+Klasa potomna / dziecko
+public class Dog extends Animal {
+
+    public Dog(String name) {
+        super(name);
+    }
+
+    public void bark() {
+        System.out.println(name + " szczeka");
+    }
+}
+Użycie
+Dog dog = new Dog("Reksio");
+
+dog.eat();
+dog.bark();
+super
+
+super odwołuje się do klasy rodzica.
+
+super(name);
+
+wywołuje konstruktor klasy rodzica.
+
+Nadpisywanie metod — @Override
+@Override
+public void eat() {
+    System.out.println(name + " je karmę");
+}
+
+Pełny przykład:
+
+public class Dog extends Animal {
+
+    public Dog(String name) {
+        super(name);
+    }
+
+    @Override
+    public void eat() {
+        System.out.println(name + " je karmę");
+    }
+}
+4. ABSTRAKCJA
+Co to jest abstrakcja?
+
+Abstrakcja oznacza, że tworzymy ogólny opis, ale szczegóły zostawiamy klasom potomnym.
+
+Klasa abstrakcyjna
+public abstract class Shape {
+
+    public abstract double getArea();
+
+    public void show() {
+        System.out.println("To jest figura");
+    }
+}
+
+Metoda abstrakcyjna:
+
+public abstract double getArea();
+
+nie ma ciała. Klasa potomna musi ją napisać.
+
+Klasa potomna
+public class Circle extends Shape {
+
+    private double radius;
+
+    public Circle(double radius) {
+        this.radius = radius;
+    }
+
+    @Override
+    public double getArea() {
+        return Math.PI * radius * radius;
+    }
+}
+Interfejs
+
+Interfejs mówi, co klasa ma umieć.
+
+public interface Printable {
+    void print();
+}
+
+Klasa implementuje interfejs:
+
+public class Document implements Printable {
+
+    @Override
+    public void print() {
+        System.out.println("Drukuję dokument");
+    }
+}
+Różnica: klasa abstrakcyjna a interfejs
+abstract class = może mieć pola, konstruktory, metody zwykłe i abstrakcyjne
+interface = opisuje zachowanie, czyli co klasa ma robić
+5. KONTENERY
+
+Kontenery to struktury do przechowywania wielu danych.
+
+Najważniejsze:
+
+ArrayList
+LinkedList
+HashSet
+HashMap
+ArrayList
+
+Lista dynamiczna.
+
+ArrayList<String> names = new ArrayList<>();
+
+names.add("Ala");
+names.add("Ola");
+
+System.out.println(names.get(0));
+Najważniejsze metody ArrayList
+add(element)
+get(index)
+set(index, element)
+remove(index)
+remove(element)
+size()
+isEmpty()
+contains(element)
+clear()
+Schemat pętli po liście
+for (String name : names) {
+    System.out.println(name);
+}
+HashMap
+
+Mapa przechowuje dane jako:
+
+klucz → wartość
+
+Przykład:
+
+HashMap<Integer, String> users = new HashMap<>();
+
+users.put(1, "Ala");
+users.put(2, "Ola");
+
+System.out.println(users.get(1));
+Najważniejsze metody HashMap
+put(key, value)
+get(key)
+remove(key)
+containsKey(key)
+containsValue(value)
+keySet()
+values()
+entrySet()
+size()
+clear()
+Schemat przejścia po mapie
+for (Integer key : users.keySet()) {
+    System.out.println(key + " -> " + users.get(key));
+}
+
+Lepszy schemat:
+
+for (Map.Entry<Integer, String> entry : users.entrySet()) {
+    System.out.println(entry.getKey() + " -> " + entry.getValue());
+}
+6. PLIKI CSV — BARDZO WAŻNE
+Co to jest CSV?
+
+CSV to plik tekstowy, gdzie dane są oddzielone przecinkiem, średnikiem albo innym znakiem.
+
+Przykład pliku people.csv:
+
+1;Ala;20
+2;Ola;25
+3;Ela;30
+
+Czyli:
+
+id;imię;wiek
+Najczęstszy schemat klasy do CSV
+public class Person {
+
+    private int id;
+    private String name;
+    private int age;
+
+    public Person(int id, String name, int age) {
+        this.id = id;
+        this.name = name;
+        this.age = age;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public int getAge() {
+        return age;
+    }
+}
+Odczyt pliku linia po linii
+import java.io.*;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+
+        BufferedReader reader = new BufferedReader(new FileReader("people.csv"));
+
+        String line;
+
+        while ((line = reader.readLine()) != null) {
+            System.out.println(line);
+        }
+
+        reader.close();
+    }
+}
+Co robi readLine()?
+reader.readLine()
+
+czyta jedną linię z pliku.
+
+Gdy nie ma już linii, zwraca:
+
+null
+
+Dlatego robimy:
+
+while ((line = reader.readLine()) != null)
+Dzielenie linii CSV
+
+Jeśli linia wygląda tak:
+
+1;Ala;20
+
+to dzielimy ją tak:
+
+String[] parts = line.split(";");
+
+Wtedy:
+
+parts[0] = "1"
+parts[1] = "Ala"
+parts[2] = "20"
+Zamiana tekstu na liczbę
+int id = Integer.parseInt(parts[0]);
+int age = Integer.parseInt(parts[2]);
+Gotowiec: odczyt CSV do obiektów
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+
+        List<Person> people = new ArrayList<>();
+
+        try {
+            BufferedReader reader = new BufferedReader(new FileReader("people.csv"));
+
+            String line;
+
+            while ((line = reader.readLine()) != null) {
+                String[] parts = line.split(";");
+
+                int id = Integer.parseInt(parts[0]);
+                String name = parts[1];
+                int age = Integer.parseInt(parts[2]);
+
+                Person person = new Person(id, name, age);
+
+                people.add(person);
+            }
+
+            reader.close();
+
+        } catch (IOException e) {
+            System.out.println("Błąd pliku: " + e.getMessage());
+        }
+
+        for (Person person : people) {
+            System.out.println(person.getName() + " " + person.getAge());
+        }
+    }
+}
+Gotowiec: metoda wczytująca CSV
+public static List<Person> readPeopleFromCsv(String path) {
+
+    List<Person> people = new ArrayList<>();
+
+    try {
+        BufferedReader reader = new BufferedReader(new FileReader(path));
+
+        String line;
+
+        while ((line = reader.readLine()) != null) {
+            String[] parts = line.split(";");
+
+            int id = Integer.parseInt(parts[0]);
+            String name = parts[1];
+            int age = Integer.parseInt(parts[2]);
+
+            people.add(new Person(id, name, age));
+        }
+
+        reader.close();
+
+    } catch (IOException e) {
+        System.out.println("Błąd odczytu pliku");
+    }
+
+    return people;
+}
+Gotowiec: zapis listy do CSV
+public static void savePeopleToCsv(String path, List<Person> people) {
+
+    try {
+        PrintWriter writer = new PrintWriter(new FileWriter(path));
+
+        for (Person person : people) {
+            writer.println(
+                    person.getId() + ";"
+                    + person.getName() + ";"
+                    + person.getAge()
+            );
+        }
+
+        writer.close();
+
+    } catch (IOException e) {
+        System.out.println("Błąd zapisu pliku");
+    }
+}
+Dopisywanie do pliku CSV
+FileWriter fileWriter = new FileWriter("people.csv", true);
+
+true oznacza dopisywanie na końcu.
+
+Gotowiec:
+
+public static void appendPersonToCsv(String path, Person person) {
+
+    try {
+        PrintWriter writer = new PrintWriter(new FileWriter(path, true));
+
+        writer.println(
+                person.getId() + ";"
+                + person.getName() + ";"
+                + person.getAge()
+        );
+
+        writer.close();
+
+    } catch (IOException e) {
+        System.out.println("Błąd dopisywania");
+    }
+}
+Pomijanie nagłówka CSV
+
+Plik:
+
+id;name;age
+1;Ala;20
+2;Ola;25
+
+Schemat:
+
+reader.readLine(); // pomija pierwszą linię
+
+Całość:
+
+String header = reader.readLine();
+
+while ((line = reader.readLine()) != null) {
+    // dane bez nagłówka
+}
+Sprawdzanie poprawności liczby kolumn
+String[] parts = line.split(";");
+
+if (parts.length != 3) {
+    System.out.println("Błędna linia: " + line);
+    continue;
+}
+Bezpieczny odczyt CSV
+public static List<Person> readPeopleSafe(String path) {
+
+    List<Person> people = new ArrayList<>();
+
+    try (BufferedReader reader = new BufferedReader(new FileReader(path))) {
+
+        String line;
+
+        while ((line = reader.readLine()) != null) {
+
+            String[] parts = line.split(";");
+
+            if (parts.length != 3) {
+                continue;
+            }
+
+            try {
+                int id = Integer.parseInt(parts[0]);
+                String name = parts[1];
+                int age = Integer.parseInt(parts[2]);
+
+                people.add(new Person(id, name, age));
+
+            } catch (NumberFormatException e) {
+                System.out.println("Błędna liczba w linii: " + line);
+            }
+        }
+
+    } catch (IOException e) {
+        System.out.println("Nie udało się odczytać pliku");
+    }
+
+    return people;
+}
+Try-with-resources przy plikach
+
+Najlepszy schemat:
+
+try (BufferedReader reader = new BufferedReader(new FileReader("plik.csv"))) {
+    // czytanie
+} catch (IOException e) {
+    System.out.println("Błąd");
+}
+
+Nie trzeba ręcznie pisać:
+
+reader.close();
+
+bo zamknie się samo.
+
+7. WYJĄTKI — BARDZO WAŻNE
+Co to jest wyjątek?
+
+Wyjątek to błąd, który może wystąpić podczas działania programu.
+
+Przykłady:
+
+plik nie istnieje
+dzielenie przez zero
+zły format liczby
+brak internetu
+błąd bazy danych
+null zamiast obiektu
+Schemat try-catch
+try {
+    // kod, który może spowodować błąd
+} catch (Exception e) {
+    // co zrobić, jeśli będzie błąd
+}
+
+Przykład:
+
+try {
+    int number = Integer.parseInt("abc");
+} catch (NumberFormatException e) {
+    System.out.println("To nie jest liczba");
+}
+finally
+
+Kod w finally wykona się zawsze.
+
+try {
+    System.out.println("Próba");
+} catch (Exception e) {
+    System.out.println("Błąd");
+} finally {
+    System.out.println("To wykona się zawsze");
+}
+Kilka catch
+try {
+    // kod
+} catch (NumberFormatException e) {
+    System.out.println("Błąd liczby");
+} catch (IOException e) {
+    System.out.println("Błąd pliku");
+} catch (Exception e) {
+    System.out.println("Inny błąd");
+}
+
+Uwaga: Exception dajemy na końcu, bo jest najbardziej ogólny.
+
+throws
+
+throws oznacza: metoda może rzucić wyjątek i nie obsługuje go sama.
+
+public static void readFile() throws IOException {
+    BufferedReader reader = new BufferedReader(new FileReader("plik.txt"));
+}
+throw
+
+throw służy do ręcznego rzucenia wyjątku.
+
+throw new IllegalArgumentException("Wiek nie może być ujemny");
+
+Przykład:
+
+public void setAge(int age) {
+    if (age < 0) {
+        throw new IllegalArgumentException("Wiek nie może być ujemny");
+    }
+
+    this.age = age;
+}
+Najczęstsze wyjątki
+IOException
+FileNotFoundException
+NumberFormatException
+NullPointerException
+ArrayIndexOutOfBoundsException
+IllegalArgumentException
+SQLException
+InterruptedException
+Gotowiec: walidacja liczby
+public static int readNumber(String text) {
+    try {
+        return Integer.parseInt(text);
+    } catch (NumberFormatException e) {
+        System.out.println("Niepoprawna liczba");
+        return 0;
+    }
+}
+Gotowiec: metoda z własnym błędem
+public static void checkAge(int age) {
+    if (age < 0) {
+        throw new IllegalArgumentException("Wiek nie może być ujemny");
+    }
+}
+Własny wyjątek
+public class InvalidAgeException extends Exception {
+
+    public InvalidAgeException(String message) {
+        super(message);
+    }
+}
+
+Użycie:
+
+public static void checkAge(int age) throws InvalidAgeException {
+    if (age < 0) {
+        throw new InvalidAgeException("Niepoprawny wiek");
+    }
+}
+
+Obsługa:
+
+try {
+    checkAge(-5);
+} catch (InvalidAgeException e) {
+    System.out.println(e.getMessage());
+}
+Checked i unchecked exceptions
+Checked exception
+
+Trzeba obsłużyć albo dodać throws.
+
+Przykład:
+
+IOException
+SQLException
+Unchecked exception
+
+Nie trzeba obsługiwać, ale można.
+
+Przykład:
+
+NumberFormatException
+NullPointerException
+IllegalArgumentException
+8. PROGRAMOWANIE FUNKCYJNE — DUŻO SCHEMATÓW
+O co chodzi?
+
+Programowanie funkcyjne w Javie polega na używaniu:
+
+lambda
+stream
+filter
+map
+forEach
+collect
+Function
+Predicate
+Consumer
+Supplier
+Lambda
+
+Lambda to krótki zapis funkcji.
+
+Zamiast:
+
+new Runnable() {
+    @Override
+    public void run() {
+        System.out.println("Hej");
+    }
+}
+
+piszemy:
+
+() -> System.out.println("Hej")
+Schemat lambdy
+(argumenty) -> {
+    // kod
+}
+
+Przykłady:
+
+() -> System.out.println("Brak argumentów")
+
+x -> x * 2
+
+(a, b) -> a + b
+Lambda z Runnable
+Runnable task = () -> {
+    System.out.println("Działa");
+};
+
+task.run();
+Lambda z Thread
+Thread thread = new Thread(() -> {
+    System.out.println("Kod wątku");
+});
+
+thread.start();
+Interfejs funkcyjny
+
+Interfejs funkcyjny ma dokładnie jedną metodę abstrakcyjną.
+
+Przykład:
+
+@FunctionalInterface
+public interface Operation {
+    int calculate(int a, int b);
+}
+
+Użycie:
+
+Operation add = (a, b) -> a + b;
+
+System.out.println(add.calculate(2, 3));
+Gotowiec: własny interfejs funkcyjny
+@FunctionalInterface
+interface TextOperation {
+    String change(String text);
+}
+
+public class Main {
+    public static void main(String[] args) {
+
+        TextOperation upper = text -> text.toUpperCase();
+
+        System.out.println(upper.change("ala"));
+    }
+}
+Predicate
+
+Predicate<T> sprawdza warunek i zwraca boolean.
+
+Predicate<Integer> isAdult = age -> age >= 18;
+
+Użycie:
+
+System.out.println(isAdult.test(20));
+
+Import:
+
+import java.util.function.Predicate;
+Schemat Predicate
+Predicate<Typ> nazwa = x -> warunek;
+
+Przykład:
+
+Predicate<String> isLong = text -> text.length() > 5;
+Function
+
+Function<T, R> przyjmuje jeden typ i zwraca drugi typ.
+
+Function<String, Integer> length = text -> text.length();
+
+Użycie:
+
+int result = length.apply("Ala");
+Schemat Function
+Function<TypWejściowy, TypWyniku> nazwa = x -> wynik;
+
+Przykład:
+
+Function<String, String> upper = text -> text.toUpperCase();
+Consumer
+
+Consumer<T> przyjmuje argument i nic nie zwraca.
+
+Consumer<String> printer = text -> System.out.println(text);
+
+Użycie:
+
+printer.accept("Hej");
+Supplier
+
+Supplier<T> nic nie przyjmuje, ale coś zwraca.
+
+Supplier<Double> random = () -> Math.random();
+
+Użycie:
+
+double value = random.get();
+Stream
+
+Stream służy do przetwarzania kolekcji.
+
+Przykład lista:
+
+List<String> names = List.of("Ala", "Ola", "Ela");
+
+Stream:
+
+names.stream()
+forEach
+
+Wykonuje coś dla każdego elementu.
+
+names.stream()
+        .forEach(name -> System.out.println(name));
+
+Krócej:
+
+names.forEach(System.out::println);
+filter
+
+Wybiera tylko elementy spełniające warunek.
+
+List<String> result = names.stream()
+        .filter(name -> name.startsWith("A"))
+        .toList();
+map
+
+Zamienia element na coś innego.
+
+List<Integer> lengths = names.stream()
+        .map(name -> name.length())
+        .toList();
+sorted
+
+Sortuje.
+
+List<String> sorted = names.stream()
+        .sorted()
+        .toList();
+count
+
+Liczy elementy.
+
+long count = names.stream()
+        .filter(name -> name.length() > 3)
+        .count();
+anyMatch
+
+Sprawdza, czy jakikolwiek element spełnia warunek.
+
+boolean exists = names.stream()
+        .anyMatch(name -> name.equals("Ala"));
+allMatch
+
+Sprawdza, czy wszystkie spełniają warunek.
+
+boolean allLong = names.stream()
+        .allMatch(name -> name.length() >= 3);
+findFirst
+
+Zwraca pierwszy pasujący element.
+
+Optional<String> first = names.stream()
+        .filter(name -> name.startsWith("A"))
+        .findFirst();
+reduce
+
+Łączy elementy w jeden wynik.
+
+int sum = List.of(1, 2, 3, 4).stream()
+        .reduce(0, (a, b) -> a + b);
+Gotowce Stream
+Lista liczb większych od 10
+List<Integer> numbers = List.of(5, 12, 20, 3);
+
+List<Integer> result = numbers.stream()
+        .filter(n -> n > 10)
+        .toList();
+Kwadraty liczb
+List<Integer> squares = numbers.stream()
+        .map(n -> n * n)
+        .toList();
+Suma liczb
+int sum = numbers.stream()
+        .reduce(0, (a, b) -> a + b);
+
+Albo:
+
+int sum = numbers.stream()
+        .mapToInt(n -> n)
+        .sum();
+Średnia
+double average = numbers.stream()
+        .mapToInt(n -> n)
+        .average()
+        .orElse(0);
+Maksimum
+int max = numbers.stream()
+        .mapToInt(n -> n)
+        .max()
+        .orElse(0);
+Minimum
+int min = numbers.stream()
+        .mapToInt(n -> n)
+        .min()
+        .orElse(0);
+Filtrowanie obiektów
+List<Person> adults = people.stream()
+        .filter(person -> person.getAge() >= 18)
+        .toList();
+Mapowanie obiektów na imiona
+List<String> names = people.stream()
+        .map(person -> person.getName())
+        .toList();
+Sortowanie po wieku
+List<Person> sorted = people.stream()
+        .sorted((p1, p2) -> Integer.compare(p1.getAge(), p2.getAge()))
+        .toList();
+Liczenie pełnoletnich
+long count = people.stream()
+        .filter(person -> person.getAge() >= 18)
+        .count();
+Znalezienie osoby po id
+Person person = people.stream()
+        .filter(p -> p.getId() == id)
+        .findFirst()
+        .orElse(null);
+Optional
+
+Optional oznacza, że wynik może istnieć albo nie.
+
+Optional<Person> result = people.stream()
+        .filter(p -> p.getName().equals("Ala"))
+        .findFirst();
+
+Obsługa:
+
+if (result.isPresent()) {
+    Person person = result.get();
+}
+
+Lepszy schemat:
+
+Person person = result.orElse(null);
+9. PROGRAMOWANIE GENERYCZNE — DUŻO SCHEMATÓW
+Co to są generyki?
+
+Generyki pozwalają pisać klasy i metody działające na różnych typach.
+
+Przykład:
+
+ArrayList<String>
+ArrayList<Integer>
+ArrayList<Person>
+
+Ta sama klasa ArrayList, ale różne typy danych.
+
+Generyczna klasa
+public class Box<T> {
+
+    private T value;
+
+    public Box(T value) {
+        this.value = value;
+    }
+
+    public T getValue() {
+        return value;
+    }
+
+    public void setValue(T value) {
+        this.value = value;
+    }
+}
+
+Użycie:
+
+Box<String> box1 = new Box<>("Ala");
+Box<Integer> box2 = new Box<>(123);
+Co oznacza T?
+
+T to typ podany później.
+
+Box<T>
+
+Czyli:
+
+T może być String, Integer, Person itd.
+
+Częste nazwy:
+
+T = Type
+E = Element
+K = Key
+V = Value
+R = Result
+Generyczna metoda
+public static <T> void print(T value) {
+    System.out.println(value);
+}
+
+Użycie:
+
+print("Ala");
+print(123);
+print(3.14);
+Generyczna metoda zwracająca wartość
+public static <T> T first(List<T> list) {
+    return list.get(0);
+}
+
+Użycie:
+
+String name = first(List.of("Ala", "Ola"));
+Integer number = first(List.of(1, 2, 3));
+Generyczna para
+public class Pair<K, V> {
+
+    private K key;
+    private V value;
+
+    public Pair(K key, V value) {
+        this.key = key;
+        this.value = value;
+    }
+
+    public K getKey() {
+        return key;
+    }
+
+    public V getValue() {
+        return value;
+    }
+}
+
+Użycie:
+
+Pair<Integer, String> pair = new Pair<>(1, "Ala");
+Ograniczenie typu — extends
+public class NumberBox<T extends Number> {
+
+    private T value;
+
+    public NumberBox(T value) {
+        this.value = value;
+    }
+
+    public double doubleValue() {
+        return value.doubleValue();
+    }
+}
+
+Użycie:
+
+NumberBox<Integer> box = new NumberBox<>(10);
+NumberBox<Double> box2 = new NumberBox<>(3.5);
+
+Nie można:
+
+NumberBox<String> box = new NumberBox<>("Ala");
+
+bo String nie jest liczbą.
+
+Wildcard ?
+
+? oznacza nieznany typ.
+
+List<?> list
+
+Czyli lista czegoś, ale nie wiemy czego.
+
+? extends
+
+Do odczytu danych.
+
+public static void printNumbers(List<? extends Number> numbers) {
+    for (Number number : numbers) {
+        System.out.println(number);
+    }
+}
+
+Można przekazać:
+
+List<Integer>
+List<Double>
+List<Float>
+? super
+
+Do dodawania danych.
+
+public static void addNumbers(List<? super Integer> list) {
+    list.add(1);
+    list.add(2);
+}
+Generyczny kontener — gotowiec
+public class MyContainer<T> {
+
+    private List<T> items = new ArrayList<>();
+
+    public void add(T item) {
+        items.add(item);
+    }
+
+    public T get(int index) {
+        return items.get(index);
+    }
+
+    public void remove(T item) {
+        items.remove(item);
+    }
+
+    public int size() {
+        return items.size();
+    }
+
+    public List<T> getAll() {
+        return items;
+    }
+}
+
+Użycie:
+
+MyContainer<String> names = new MyContainer<>();
+
+names.add("Ala");
+names.add("Ola");
+
+System.out.println(names.get(0));
+Generyczne repozytorium — bardzo ważny schemat
+public class Repository<T> {
+
+    private List<T> items = new ArrayList<>();
+
+    public void add(T item) {
+        items.add(item);
+    }
+
+    public List<T> getAll() {
+        return items;
+    }
+
+    public T getByIndex(int index) {
+        return items.get(index);
+    }
+
+    public void remove(T item) {
+        items.remove(item);
+    }
+}
+
+Użycie:
+
+Repository<Person> repository = new Repository<>();
+
+repository.add(new Person(1, "Ala", 20));
+
+for (Person person : repository.getAll()) {
+    System.out.println(person.getName());
+}
+Generyczny interfejs
+public interface Converter<T, R> {
+    R convert(T value);
+}
+
+Użycie:
+
+Converter<String, Integer> converter = text -> Integer.parseInt(text);
+
+int number = converter.convert("123");
+Generyczna metoda szukająca elementu
+public static <T> boolean contains(List<T> list, T element) {
+    return list.contains(element);
+}
+Generyczna metoda wypisująca listę
+public static <T> void printList(List<T> list) {
+    for (T element : list) {
+        System.out.println(element);
+    }
+}
+Generyczna metoda zamiany tablicy na listę
+public static <T> List<T> toList(T[] array) {
+    List<T> list = new ArrayList<>();
+
+    for (T element : array) {
+        list.add(element);
+    }
+
+    return list;
+}
+10. NAJWAŻNIEJSZE SCHEMATY NA KONIEC
+Klasa
+public class Product {
+
+    private int id;
+    private String name;
+
+    public Product(int id, String name) {
+        this.id = id;
+        this.name = name;
+    }
+}
+Dziedziczenie
+public class Dog extends Animal {
+
+    public Dog(String name) {
+        super(name);
+    }
+}
+Interfejs
+public interface Printable {
+    void print();
+}
+CSV odczyt
+try (BufferedReader reader = new BufferedReader(new FileReader("plik.csv"))) {
+    String line;
+
+    while ((line = reader.readLine()) != null) {
+        String[] parts = line.split(";");
+    }
+
+} catch (IOException e) {
+    System.out.println("Błąd pliku");
+}
+CSV zapis
+try (PrintWriter writer = new PrintWriter(new FileWriter("plik.csv"))) {
+    writer.println("1;Ala;20");
+} catch (IOException e) {
+    System.out.println("Błąd zapisu");
+}
+Wyjątek
+try {
+    int number = Integer.parseInt(text);
+} catch (NumberFormatException e) {
+    System.out.println("Błąd liczby");
+}
+Lambda
+Runnable task = () -> System.out.println("Hej");
+Stream filter
+list.stream()
+        .filter(x -> warunek)
+        .toList();
+Stream map
+list.stream()
+        .map(x -> wynik)
+        .toList();
+Generyczna klasa
+public class Box<T> {
+    private T value;
+}
+Generyczna metoda
+public static <T> void print(T value) {
+    System.out.println(value);
+}
+MINIŚCIĄGA
+Klasa = szablon obiektu.
+Obiekt = konkretny egzemplarz klasy.
+private = ukrywa pole.
+getter = pobiera wartość.
+setter = ustawia wartość.
+konstruktor = tworzy obiekt.
+extends = dziedziczenie.
+super = odwołanie do rodzica.
+abstract = klasa/metoda abstrakcyjna.
+interface = zestaw metod do zaimplementowania.
+ArrayList = lista.
+HashMap = klucz-wartość.
+CSV = plik tekstowy z danymi oddzielonymi np. średnikiem.
+try-catch = obsługa błędów.
+throw = rzuć wyjątek.
+throws = metoda może rzucić wyjątek.
+lambda = krótka funkcja.
+stream = przetwarzanie list.
+filter = wybieranie.
+map = zamiana.
+forEach = wykonanie dla każdego.
+T = typ generyczny.
+<T> = metoda/klasa działa dla różnych typów.
+
+To jest taka baza, z której da się ogarnąć większość zadań z tych tematów.

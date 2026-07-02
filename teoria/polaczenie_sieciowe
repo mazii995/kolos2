@@ -1,0 +1,1909 @@
+TWORZENIE POŁĄCZEŃ SIECIOWYCH W JAVIE
+1. O co chodzi w połączeniach sieciowych?
+
+Połączenie sieciowe w Javie polega na tym, że jeden program może komunikować się z drugim programem przez sieć.
+
+Najczęściej mamy:
+
+Serwer – program, który czeka na połączenia.
+
+Klient – program, który łączy się z serwerem.
+
+Przykłady:
+
+czat,
+gra online,
+aplikacja bankowa,
+strona WWW,
+komunikator,
+program wysyłający pliki,
+system logowania.
+
+Schemat:
+
+KLIENT  --->  SERWER
+KLIENT  <---  SERWER
+
+Klient wysyła dane do serwera, a serwer może odpowiedzieć.
+
+2. Najważniejsze pojęcia
+IP
+
+IP to adres komputera w sieci.
+
+Przykłady:
+
+127.0.0.1
+192.168.0.10
+8.8.8.8
+
+Adres:
+
+127.0.0.1
+
+oznacza localhost, czyli ten sam komputer.
+
+Czyli jeśli serwer działa na Twoim komputerze, klient może połączyć się z:
+
+"localhost"
+
+albo:
+
+"127.0.0.1"
+Port
+
+Port to numer „drzwi”, przez które program komunikuje się z siecią.
+
+Przykład:
+
+localhost:5000
+
+Oznacza:
+
+komputer: localhost
+port: 5000
+
+Serwer musi „nasłuchiwać” na konkretnym porcie.
+
+Klient musi znać:
+
+adres IP serwera
+port serwera
+Socket
+
+Socket to obiekt reprezentujący połączenie sieciowe.
+
+W Javie najważniejsze klasy to:
+
+Socket
+ServerSocket
+3. Najważniejsze klasy w Javie
+ServerSocket
+
+Klasa:
+
+java.net.ServerSocket
+
+służy do tworzenia serwera.
+
+Serwer używa ServerSocket, żeby czekać na klientów.
+
+Przykład:
+
+ServerSocket serverSocket = new ServerSocket(5000);
+
+To oznacza:
+
+Utwórz serwer, który czeka na klientów na porcie 5000.
+Socket
+
+Klasa:
+
+java.net.Socket
+
+służy do połączenia między klientem a serwerem.
+
+Klient tworzy socket tak:
+
+Socket socket = new Socket("localhost", 5000);
+
+To oznacza:
+
+Połącz się z serwerem działającym na localhost na porcie 5000.
+
+Serwer dostaje socket od klienta tak:
+
+Socket clientSocket = serverSocket.accept();
+
+To oznacza:
+
+Czekaj, aż jakiś klient się połączy.
+Gdy klient się połączy, zwróć socket do komunikacji z tym klientem.
+4. Najważniejszy schemat działania
+Serwer
+1. Tworzy ServerSocket na porcie.
+2. Czeka na klienta przez accept().
+3. Gdy klient się połączy, dostaje Socket.
+4. Pobiera strumienie wejścia i wyjścia.
+5. Odczytuje dane od klienta.
+6. Wysyła odpowiedź.
+7. Zamyka połączenie.
+Klient
+1. Tworzy Socket z adresem i portem serwera.
+2. Pobiera strumienie wejścia i wyjścia.
+3. Wysyła dane do serwera.
+4. Odczytuje odpowiedź.
+5. Zamyka połączenie.
+5. Najważniejsze metody ServerSocket
+new ServerSocket(port)
+
+Tworzy serwer na konkretnym porcie.
+
+ServerSocket serverSocket = new ServerSocket(5000);
+accept()
+
+Czeka na klienta.
+
+Socket socket = serverSocket.accept();
+
+Bardzo ważne:
+
+accept()
+
+jest metodą blokującą, czyli program zatrzymuje się w tym miejscu i czeka, aż klient się połączy.
+
+close()
+
+Zamyka serwer.
+
+serverSocket.close();
+getLocalPort()
+
+Zwraca port, na którym działa serwer.
+
+int port = serverSocket.getLocalPort();
+isClosed()
+
+Sprawdza, czy serwer jest zamknięty.
+
+boolean closed = serverSocket.isClosed();
+6. Najważniejsze metody Socket
+new Socket(host, port)
+
+Łączy klienta z serwerem.
+
+Socket socket = new Socket("localhost", 5000);
+getInputStream()
+
+Daje strumień do odczytu danych.
+
+InputStream input = socket.getInputStream();
+
+Czyli:
+
+Tędy odbieramy dane.
+getOutputStream()
+
+Daje strumień do wysyłania danych.
+
+OutputStream output = socket.getOutputStream();
+
+Czyli:
+
+Tędy wysyłamy dane.
+close()
+
+Zamyka połączenie.
+
+socket.close();
+isClosed()
+
+Sprawdza, czy socket jest zamknięty.
+
+socket.isClosed();
+isConnected()
+
+Sprawdza, czy socket był połączony.
+
+socket.isConnected();
+
+Uwaga: to nie zawsze oznacza, że połączenie nadal działa. Często oznacza tylko, że socket kiedyś został połączony.
+
+getInetAddress()
+
+Zwraca adres klienta albo serwera.
+
+socket.getInetAddress();
+getPort()
+
+Zwraca port drugiej strony połączenia.
+
+socket.getPort();
+getLocalPort()
+
+Zwraca lokalny port socketu.
+
+socket.getLocalPort();
+7. Strumienie danych
+
+Socket sam w sobie tylko tworzy połączenie. Żeby wysyłać dane, używamy strumieni.
+
+Najczęściej:
+
+InputStream
+OutputStream
+BufferedReader
+PrintWriter
+DataInputStream
+DataOutputStream
+ObjectInputStream
+ObjectOutputStream
+8. Najprostszy serwer
+import java.io.*;
+import java.net.*;
+
+public class Server {
+    public static void main(String[] args) throws IOException {
+
+        ServerSocket serverSocket = new ServerSocket(5000);
+
+        System.out.println("Serwer działa na porcie 5000");
+
+        Socket clientSocket = serverSocket.accept();
+
+        System.out.println("Klient połączony");
+
+        BufferedReader input = new BufferedReader(
+                new InputStreamReader(clientSocket.getInputStream())
+        );
+
+        PrintWriter output = new PrintWriter(
+                clientSocket.getOutputStream(),
+                true
+        );
+
+        String message = input.readLine();
+
+        System.out.println("Klient napisał: " + message);
+
+        output.println("Odebrałem wiadomość: " + message);
+
+        clientSocket.close();
+        serverSocket.close();
+    }
+}
+9. Najprostszy klient
+import java.io.*;
+import java.net.*;
+
+public class Client {
+    public static void main(String[] args) throws IOException {
+
+        Socket socket = new Socket("localhost", 5000);
+
+        BufferedReader input = new BufferedReader(
+                new InputStreamReader(socket.getInputStream())
+        );
+
+        PrintWriter output = new PrintWriter(
+                socket.getOutputStream(),
+                true
+        );
+
+        output.println("Cześć serwerze!");
+
+        String response = input.readLine();
+
+        System.out.println("Serwer odpowiedział: " + response);
+
+        socket.close();
+    }
+}
+10. Co oznacza BufferedReader?
+BufferedReader input = new BufferedReader(
+        new InputStreamReader(socket.getInputStream())
+);
+
+To jest obiekt do wygodnego czytania tekstu.
+
+Dzięki niemu możesz używać:
+
+input.readLine();
+
+czyli czytać całą linię tekstu.
+
+11. Co oznacza PrintWriter?
+PrintWriter output = new PrintWriter(
+        socket.getOutputStream(),
+        true
+);
+
+To jest obiekt do wysyłania tekstu.
+
+Możesz pisać:
+
+output.println("tekst");
+
+Drugi argument:
+
+true
+
+oznacza autoFlush, czyli automatyczne wysyłanie danych po println.
+
+Bez tego czasem dane mogą zostać w buforze i nie dojść od razu.
+
+12. Dlaczego używa się readLine()?
+
+Metoda:
+
+readLine()
+
+czyta tekst aż do znaku końca linii.
+
+Czyli klient musi wysłać dane przez:
+
+println()
+
+bo println() dodaje koniec linii.
+
+Dobrze:
+
+output.println("Hej");
+
+Źle przy readLine():
+
+output.print("Hej");
+
+Bo wtedy druga strona może czekać bez końca.
+
+13. Serwer obsługujący wiele wiadomości od klienta
+import java.io.*;
+import java.net.*;
+
+public class Server {
+    public static void main(String[] args) throws IOException {
+
+        ServerSocket serverSocket = new ServerSocket(5000);
+        System.out.println("Serwer działa...");
+
+        Socket clientSocket = serverSocket.accept();
+        System.out.println("Klient połączony");
+
+        BufferedReader input = new BufferedReader(
+                new InputStreamReader(clientSocket.getInputStream())
+        );
+
+        PrintWriter output = new PrintWriter(
+                clientSocket.getOutputStream(),
+                true
+        );
+
+        String message;
+
+        while ((message = input.readLine()) != null) {
+            System.out.println("Klient: " + message);
+
+            if (message.equalsIgnoreCase("exit")) {
+                output.println("Zamykanie połączenia");
+                break;
+            }
+
+            output.println("Serwer odebrał: " + message);
+        }
+
+        clientSocket.close();
+        serverSocket.close();
+    }
+}
+14. Klient wysyłający wiele wiadomości
+import java.io.*;
+import java.net.*;
+import java.util.Scanner;
+
+public class Client {
+    public static void main(String[] args) throws IOException {
+
+        Socket socket = new Socket("localhost", 5000);
+
+        BufferedReader input = new BufferedReader(
+                new InputStreamReader(socket.getInputStream())
+        );
+
+        PrintWriter output = new PrintWriter(
+                socket.getOutputStream(),
+                true
+        );
+
+        Scanner scanner = new Scanner(System.in);
+
+        while (true) {
+            System.out.print("Napisz wiadomość: ");
+            String message = scanner.nextLine();
+
+            output.println(message);
+
+            String response = input.readLine();
+            System.out.println("Serwer: " + response);
+
+            if (message.equalsIgnoreCase("exit")) {
+                break;
+            }
+        }
+
+        socket.close();
+    }
+}
+15. Serwer obsługujący wielu klientów
+
+Jeśli serwer ma obsługiwać wielu klientów, potrzebujemy pętli:
+
+while (true) {
+    Socket clientSocket = serverSocket.accept();
+}
+
+Ale jeśli w tej samej pętli będziemy obsługiwać klienta, to serwer zatrzyma się na jednym kliencie.
+
+Dlatego dla każdego klienta tworzy się osobny wątek.
+
+16. Schemat serwera wielowątkowego
+1. ServerSocket czeka na porcie.
+2. W pętli accept() odbiera klientów.
+3. Dla każdego klienta tworzy nowy Thread.
+4. Każdy Thread obsługuje jednego klienta.
+17. Gotowy serwer wielowątkowy
+import java.io.*;
+import java.net.*;
+
+public class MultiClientServer {
+
+    public static void main(String[] args) throws IOException {
+
+        ServerSocket serverSocket = new ServerSocket(5000);
+
+        System.out.println("Serwer działa na porcie 5000");
+
+        while (true) {
+            Socket clientSocket = serverSocket.accept();
+
+            System.out.println("Nowy klient: " + clientSocket.getInetAddress());
+
+            ClientHandler handler = new ClientHandler(clientSocket);
+
+            Thread thread = new Thread(handler);
+
+            thread.start();
+        }
+    }
+}
+
+class ClientHandler implements Runnable {
+
+    private Socket socket;
+
+    public ClientHandler(Socket socket) {
+        this.socket = socket;
+    }
+
+    @Override
+    public void run() {
+
+        try {
+            BufferedReader input = new BufferedReader(
+                    new InputStreamReader(socket.getInputStream())
+            );
+
+            PrintWriter output = new PrintWriter(
+                    socket.getOutputStream(),
+                    true
+            );
+
+            String message;
+
+            while ((message = input.readLine()) != null) {
+                System.out.println("Klient: " + message);
+
+                if (message.equalsIgnoreCase("exit")) {
+                    output.println("Rozłączono");
+                    break;
+                }
+
+                output.println("Serwer odebrał: " + message);
+            }
+
+            socket.close();
+
+        } catch (IOException e) {
+            System.out.println("Błąd klienta: " + e.getMessage());
+        }
+    }
+}
+18. Najważniejszy schemat klasy ClientHandler
+class ClientHandler implements Runnable {
+
+    private Socket socket;
+
+    public ClientHandler(Socket socket) {
+        this.socket = socket;
+    }
+
+    @Override
+    public void run() {
+        // obsługa klienta
+    }
+}
+
+To jest bardzo częsty schemat.
+
+Znaczenie:
+
+implements Runnable
+
+oznacza, że ta klasa może być uruchomiona w osobnym wątku.
+
+Metoda:
+
+run()
+
+to kod, który wykona się w wątku.
+
+19. Serwer czatu — wielu klientów i rozsyłanie wiadomości
+
+To jest bardzo ważny gotowiec.
+
+Serwer ma listę klientów.
+
+Każdy klient wysyła wiadomość.
+
+Serwer rozsyła wiadomość wszystkim.
+
+import java.io.*;
+import java.net.*;
+import java.util.*;
+
+public class ChatServer {
+
+    private static List<ClientHandler> clients = new ArrayList<>();
+
+    public static void main(String[] args) throws IOException {
+
+        ServerSocket serverSocket = new ServerSocket(5000);
+
+        System.out.println("Serwer czatu działa na porcie 5000");
+
+        while (true) {
+            Socket socket = serverSocket.accept();
+
+            ClientHandler clientHandler = new ClientHandler(socket);
+
+            clients.add(clientHandler);
+
+            Thread thread = new Thread(clientHandler);
+            thread.start();
+        }
+    }
+
+    public static void broadcast(String message, ClientHandler sender) {
+        for (ClientHandler client : clients) {
+            if (client != sender) {
+                client.sendMessage(message);
+            }
+        }
+    }
+
+    public static void removeClient(ClientHandler client) {
+        clients.remove(client);
+    }
+}
+
+class ClientHandler implements Runnable {
+
+    private Socket socket;
+    private BufferedReader input;
+    private PrintWriter output;
+
+    public ClientHandler(Socket socket) {
+        this.socket = socket;
+    }
+
+    @Override
+    public void run() {
+
+        try {
+            input = new BufferedReader(
+                    new InputStreamReader(socket.getInputStream())
+            );
+
+            output = new PrintWriter(
+                    socket.getOutputStream(),
+                    true
+            );
+
+            String message;
+
+            while ((message = input.readLine()) != null) {
+                System.out.println("Wiadomość: " + message);
+
+                ChatServer.broadcast(message, this);
+            }
+
+        } catch (IOException e) {
+            System.out.println("Klient rozłączony");
+        } finally {
+            ChatServer.removeClient(this);
+
+            try {
+                socket.close();
+            } catch (IOException e) {
+                System.out.println("Błąd zamykania socketu");
+            }
+        }
+    }
+
+    public void sendMessage(String message) {
+        output.println(message);
+    }
+}
+20. Klient czatu
+
+Klient musi jednocześnie:
+
+wysyłać wiadomości,
+odbierać wiadomości.
+
+Dlatego klient też często używa dwóch wątków.
+
+import java.io.*;
+import java.net.*;
+import java.util.Scanner;
+
+public class ChatClient {
+
+    public static void main(String[] args) throws IOException {
+
+        Socket socket = new Socket("localhost", 5000);
+
+        BufferedReader input = new BufferedReader(
+                new InputStreamReader(socket.getInputStream())
+        );
+
+        PrintWriter output = new PrintWriter(
+                socket.getOutputStream(),
+                true
+        );
+
+        Thread receiveThread = new Thread(() -> {
+            try {
+                String message;
+
+                while ((message = input.readLine()) != null) {
+                    System.out.println(message);
+                }
+
+            } catch (IOException e) {
+                System.out.println("Połączenie zamknięte");
+            }
+        });
+
+        receiveThread.start();
+
+        Scanner scanner = new Scanner(System.in);
+
+        while (true) {
+            String message = scanner.nextLine();
+
+            output.println(message);
+
+            if (message.equalsIgnoreCase("exit")) {
+                break;
+            }
+        }
+
+        socket.close();
+    }
+}
+21. Schemat klienta z loginem
+import java.io.*;
+import java.net.*;
+import java.util.Scanner;
+
+public class LoginClient {
+
+    public static void main(String[] args) throws IOException {
+
+        Socket socket = new Socket("localhost", 5000);
+
+        BufferedReader input = new BufferedReader(
+                new InputStreamReader(socket.getInputStream())
+        );
+
+        PrintWriter output = new PrintWriter(
+                socket.getOutputStream(),
+                true
+        );
+
+        Scanner scanner = new Scanner(System.in);
+
+        System.out.print("Podaj login: ");
+        String login = scanner.nextLine();
+
+        output.println(login);
+
+        String response = input.readLine();
+
+        System.out.println("Serwer: " + response);
+
+        socket.close();
+    }
+}
+22. Serwer sprawdzający login
+import java.io.*;
+import java.net.*;
+
+public class LoginServer {
+
+    public static void main(String[] args) throws IOException {
+
+        ServerSocket serverSocket = new ServerSocket(5000);
+
+        System.out.println("Serwer logowania działa");
+
+        Socket socket = serverSocket.accept();
+
+        BufferedReader input = new BufferedReader(
+                new InputStreamReader(socket.getInputStream())
+        );
+
+        PrintWriter output = new PrintWriter(
+                socket.getOutputStream(),
+                true
+        );
+
+        String login = input.readLine();
+
+        if (login.equals("admin")) {
+            output.println("Zalogowano poprawnie");
+        } else {
+            output.println("Niepoprawny login");
+        }
+
+        socket.close();
+        serverSocket.close();
+    }
+}
+23. Obsługa wyjątków
+
+Przy sieci prawie zawsze używamy:
+
+try {
+    // kod sieciowy
+} catch (IOException e) {
+    // obsługa błędu
+}
+
+Najczęstsze błędy:
+
+IOException
+UnknownHostException
+BindException
+SocketException
+ConnectException
+IOException
+
+Ogólny błąd wejścia/wyjścia.
+
+Może oznaczać:
+
+zerwane połączenie,
+problem z odczytem,
+problem z zapisem,
+zamknięty socket.
+UnknownHostException
+
+Klient nie zna adresu hosta.
+
+Przykład:
+
+new Socket("zly-adres", 5000);
+ConnectException
+
+Nie udało się połączyć.
+
+Najczęściej:
+
+serwer nie działa,
+zły port,
+firewall blokuje połączenie.
+BindException
+
+Port jest już zajęty.
+
+Przykład:
+
+Address already in use
+
+Oznacza, że na tym porcie działa już inny program.
+
+24. Try-with-resources
+
+Bardzo dobry schemat zamykania zasobów.
+
+try (ServerSocket serverSocket = new ServerSocket(5000)) {
+
+    Socket socket = serverSocket.accept();
+
+}
+
+Obiekt w nawiasie zamknie się automatycznie.
+
+Serwer z try-with-resources
+import java.io.*;
+import java.net.*;
+
+public class Server {
+
+    public static void main(String[] args) {
+
+        try (ServerSocket serverSocket = new ServerSocket(5000)) {
+
+            System.out.println("Serwer działa");
+
+            Socket socket = serverSocket.accept();
+
+            try (
+                    BufferedReader input = new BufferedReader(
+                            new InputStreamReader(socket.getInputStream())
+                    );
+
+                    PrintWriter output = new PrintWriter(
+                            socket.getOutputStream(),
+                            true
+                    )
+            ) {
+                String message = input.readLine();
+
+                output.println("Odebrano: " + message);
+            }
+
+            socket.close();
+
+        } catch (IOException e) {
+            System.out.println("Błąd: " + e.getMessage());
+        }
+    }
+}
+25. DataInputStream i DataOutputStream
+
+Do wysyłania danych typowanych, np.:
+
+int
+double
+boolean
+String
+Serwer z DataInputStream
+import java.io.*;
+import java.net.*;
+
+public class DataServer {
+
+    public static void main(String[] args) throws IOException {
+
+        ServerSocket serverSocket = new ServerSocket(5000);
+
+        Socket socket = serverSocket.accept();
+
+        DataInputStream input = new DataInputStream(socket.getInputStream());
+
+        DataOutputStream output = new DataOutputStream(socket.getOutputStream());
+
+        int number = input.readInt();
+
+        System.out.println("Otrzymano liczbę: " + number);
+
+        output.writeInt(number * 2);
+
+        socket.close();
+        serverSocket.close();
+    }
+}
+Klient z DataOutputStream
+import java.io.*;
+import java.net.*;
+
+public class DataClient {
+
+    public static void main(String[] args) throws IOException {
+
+        Socket socket = new Socket("localhost", 5000);
+
+        DataInputStream input = new DataInputStream(socket.getInputStream());
+
+        DataOutputStream output = new DataOutputStream(socket.getOutputStream());
+
+        output.writeInt(10);
+
+        int response = input.readInt();
+
+        System.out.println("Odpowiedź serwera: " + response);
+
+        socket.close();
+    }
+}
+26. Najważniejsze metody DataInputStream
+readInt()
+readDouble()
+readBoolean()
+readUTF()
+readLong()
+readFloat()
+readChar()
+
+Przykład:
+
+int x = input.readInt();
+double y = input.readDouble();
+String text = input.readUTF();
+27. Najważniejsze metody DataOutputStream
+writeInt()
+writeDouble()
+writeBoolean()
+writeUTF()
+writeLong()
+writeFloat()
+writeChar()
+flush()
+
+Przykład:
+
+output.writeInt(5);
+output.writeUTF("Ala ma kota");
+output.flush();
+28. Ważna zasada przy DataInputStream
+
+Kolejność odczytu musi być taka sama jak kolejność zapisu.
+
+Jeśli klient wysyła:
+
+output.writeInt(10);
+output.writeUTF("Ala");
+
+to serwer musi odczytać:
+
+int number = input.readInt();
+String text = input.readUTF();
+
+Nie wolno odwrotnie.
+
+29. ObjectInputStream i ObjectOutputStream
+
+Służą do przesyłania obiektów.
+
+Obiekt musi implementować:
+
+Serializable
+Klasa Message
+import java.io.Serializable;
+
+public class Message implements Serializable {
+
+    private String author;
+    private String text;
+
+    public Message(String author, String text) {
+        this.author = author;
+        this.text = text;
+    }
+
+    public String getAuthor() {
+        return author;
+    }
+
+    public String getText() {
+        return text;
+    }
+}
+Serwer odbierający obiekt
+import java.io.*;
+import java.net.*;
+
+public class ObjectServer {
+
+    public static void main(String[] args) throws IOException, ClassNotFoundException {
+
+        ServerSocket serverSocket = new ServerSocket(5000);
+
+        Socket socket = serverSocket.accept();
+
+        ObjectInputStream input = new ObjectInputStream(socket.getInputStream());
+
+        Message message = (Message) input.readObject();
+
+        System.out.println(message.getAuthor() + ": " + message.getText());
+
+        socket.close();
+        serverSocket.close();
+    }
+}
+Klient wysyłający obiekt
+import java.io.*;
+import java.net.*;
+
+public class ObjectClient {
+
+    public static void main(String[] args) throws IOException {
+
+        Socket socket = new Socket("localhost", 5000);
+
+        ObjectOutputStream output = new ObjectOutputStream(socket.getOutputStream());
+
+        Message message = new Message("Klaudia", "Cześć!");
+
+        output.writeObject(message);
+
+        socket.close();
+    }
+}
+30. Metody ObjectInputStream
+readObject()
+readInt()
+readUTF()
+readBoolean()
+close()
+31. Metody ObjectOutputStream
+writeObject()
+writeInt()
+writeUTF()
+writeBoolean()
+flush()
+close()
+32. Bardzo ważne przy ObjectInputStream
+
+Przy przesyłaniu obiektów kolejność tworzenia strumieni ma znaczenie.
+
+Często najpierw tworzy się:
+
+ObjectOutputStream
+
+potem:
+
+ObjectInputStream
+
+Żeby uniknąć zablokowania programu.
+
+33. UDP a TCP
+
+W Javie mamy dwa główne typy komunikacji:
+
+TCP
+UDP
+TCP
+
+TCP jest używane przez:
+
+Socket
+ServerSocket
+
+TCP oznacza połączenie stałe.
+
+Cechy:
+
+dane dochodzą w kolejności,
+połączenie jest stabilne,
+dobre do czatu, logowania, plików,
+wolniejsze niż UDP, ale bezpieczniejsze.
+UDP
+
+UDP jest używane przez:
+
+DatagramSocket
+DatagramPacket
+
+UDP nie tworzy stałego połączenia.
+
+Cechy:
+
+szybsze,
+nie gwarantuje dostarczenia danych,
+pakiety mogą zginąć,
+dobre do gier, streamingu, szybkich komunikatów.
+34. UDP — najważniejsze klasy
+DatagramSocket
+DatagramPacket
+InetAddress
+35. Serwer UDP
+import java.net.*;
+
+public class UdpServer {
+
+    public static void main(String[] args) throws Exception {
+
+        DatagramSocket socket = new DatagramSocket(5000);
+
+        byte[] buffer = new byte[1024];
+
+        DatagramPacket packet = new DatagramPacket(buffer, buffer.length);
+
+        System.out.println("Serwer UDP czeka...");
+
+        socket.receive(packet);
+
+        String message = new String(
+                packet.getData(),
+                0,
+                packet.getLength()
+        );
+
+        System.out.println("Odebrano: " + message);
+
+        socket.close();
+    }
+}
+36. Klient UDP
+import java.net.*;
+
+public class UdpClient {
+
+    public static void main(String[] args) throws Exception {
+
+        DatagramSocket socket = new DatagramSocket();
+
+        String message = "Cześć UDP";
+
+        byte[] data = message.getBytes();
+
+        InetAddress address = InetAddress.getByName("localhost");
+
+        DatagramPacket packet = new DatagramPacket(
+                data,
+                data.length,
+                address,
+                5000
+        );
+
+        socket.send(packet);
+
+        socket.close();
+    }
+}
+37. Metody DatagramSocket
+send(packet)
+receive(packet)
+close()
+setSoTimeout(milliseconds)
+isClosed()
+getLocalPort()
+38. Metody DatagramPacket
+getData()
+getLength()
+getAddress()
+getPort()
+39. InetAddress
+
+Klasa:
+
+InetAddress
+
+reprezentuje adres IP.
+
+Przykład:
+
+InetAddress address = InetAddress.getByName("localhost");
+Metody InetAddress
+getByName()
+getLocalHost()
+getHostAddress()
+getHostName()
+isReachable()
+
+Przykład:
+
+InetAddress address = InetAddress.getByName("google.com");
+
+System.out.println(address.getHostAddress());
+40. Timeout
+
+Timeout oznacza limit czasu oczekiwania.
+
+Przykład:
+
+socket.setSoTimeout(5000);
+
+To oznacza:
+
+Czekaj maksymalnie 5 sekund.
+
+Jeśli nie będzie odpowiedzi, zostanie rzucony wyjątek.
+
+Timeout w Socket
+Socket socket = new Socket();
+
+socket.connect(
+        new InetSocketAddress("localhost", 5000),
+        3000
+);
+
+Tutaj klient próbuje połączyć się maksymalnie 3 sekundy.
+
+Timeout przy odczycie
+socket.setSoTimeout(5000);
+
+Oznacza, że readLine() nie będzie czekać wiecznie.
+
+41. Schemat klienta z timeoutem
+import java.io.*;
+import java.net.*;
+
+public class ClientWithTimeout {
+
+    public static void main(String[] args) {
+
+        try {
+            Socket socket = new Socket();
+
+            socket.connect(
+                    new InetSocketAddress("localhost", 5000),
+                    3000
+            );
+
+            socket.setSoTimeout(5000);
+
+            PrintWriter output = new PrintWriter(
+                    socket.getOutputStream(),
+                    true
+            );
+
+            BufferedReader input = new BufferedReader(
+                    new InputStreamReader(socket.getInputStream())
+            );
+
+            output.println("Test");
+
+            String response = input.readLine();
+
+            System.out.println(response);
+
+            socket.close();
+
+        } catch (SocketTimeoutException e) {
+            System.out.println("Przekroczono czas oczekiwania");
+
+        } catch (IOException e) {
+            System.out.println("Błąd: " + e.getMessage());
+        }
+    }
+}
+42. Najważniejsze gotowe schematy
+Schemat 1 — prosty serwer
+ServerSocket serverSocket = new ServerSocket(5000);
+Socket socket = serverSocket.accept();
+
+BufferedReader input = new BufferedReader(
+        new InputStreamReader(socket.getInputStream())
+);
+
+PrintWriter output = new PrintWriter(
+        socket.getOutputStream(),
+        true
+);
+
+String message = input.readLine();
+
+output.println("Odpowiedź");
+
+socket.close();
+serverSocket.close();
+Schemat 2 — prosty klient
+Socket socket = new Socket("localhost", 5000);
+
+BufferedReader input = new BufferedReader(
+        new InputStreamReader(socket.getInputStream())
+);
+
+PrintWriter output = new PrintWriter(
+        socket.getOutputStream(),
+        true
+);
+
+output.println("Wiadomość");
+
+String response = input.readLine();
+
+socket.close();
+Schemat 3 — serwer w pętli
+ServerSocket serverSocket = new ServerSocket(5000);
+
+while (true) {
+    Socket socket = serverSocket.accept();
+
+    // obsługa klienta
+}
+Schemat 4 — serwer z wątkiem
+while (true) {
+    Socket socket = serverSocket.accept();
+
+    Thread thread = new Thread(new ClientHandler(socket));
+
+    thread.start();
+}
+Schemat 5 — klasa ClientHandler
+class ClientHandler implements Runnable {
+
+    private Socket socket;
+
+    public ClientHandler(Socket socket) {
+        this.socket = socket;
+    }
+
+    @Override
+    public void run() {
+        // obsługa klienta
+    }
+}
+Schemat 6 — czytanie wielu wiadomości
+String message;
+
+while ((message = input.readLine()) != null) {
+    System.out.println(message);
+}
+Schemat 7 — wysyłanie wiadomości
+output.println("Wiadomość");
+Schemat 8 — zamykanie połączenia
+input.close();
+output.close();
+socket.close();
+serverSocket.close();
+43. Gotowiec: echo server
+
+Serwer odsyła klientowi to samo, co dostał.
+
+import java.io.*;
+import java.net.*;
+
+public class EchoServer {
+
+    public static void main(String[] args) throws IOException {
+
+        ServerSocket serverSocket = new ServerSocket(5000);
+
+        System.out.println("Echo server działa");
+
+        Socket socket = serverSocket.accept();
+
+        BufferedReader input = new BufferedReader(
+                new InputStreamReader(socket.getInputStream())
+        );
+
+        PrintWriter output = new PrintWriter(
+                socket.getOutputStream(),
+                true
+        );
+
+        String message;
+
+        while ((message = input.readLine()) != null) {
+            output.println("Echo: " + message);
+
+            if (message.equalsIgnoreCase("exit")) {
+                break;
+            }
+        }
+
+        socket.close();
+        serverSocket.close();
+    }
+}
+44. Gotowiec: echo client
+import java.io.*;
+import java.net.*;
+import java.util.Scanner;
+
+public class EchoClient {
+
+    public static void main(String[] args) throws IOException {
+
+        Socket socket = new Socket("localhost", 5000);
+
+        BufferedReader input = new BufferedReader(
+                new InputStreamReader(socket.getInputStream())
+        );
+
+        PrintWriter output = new PrintWriter(
+                socket.getOutputStream(),
+                true
+        );
+
+        Scanner scanner = new Scanner(System.in);
+
+        while (true) {
+            System.out.print("Ty: ");
+            String message = scanner.nextLine();
+
+            output.println(message);
+
+            String response = input.readLine();
+            System.out.println(response);
+
+            if (message.equalsIgnoreCase("exit")) {
+                break;
+            }
+        }
+
+        socket.close();
+    }
+}
+45. Gotowiec: kalkulator klient-serwer
+Serwer
+import java.io.*;
+import java.net.*;
+
+public class CalculatorServer {
+
+    public static void main(String[] args) throws IOException {
+
+        ServerSocket serverSocket = new ServerSocket(5000);
+
+        System.out.println("Serwer kalkulatora działa");
+
+        Socket socket = serverSocket.accept();
+
+        DataInputStream input = new DataInputStream(socket.getInputStream());
+
+        DataOutputStream output = new DataOutputStream(socket.getOutputStream());
+
+        int a = input.readInt();
+        int b = input.readInt();
+        String operation = input.readUTF();
+
+        int result = 0;
+
+        if (operation.equals("+")) {
+            result = a + b;
+        } else if (operation.equals("-")) {
+            result = a - b;
+        } else if (operation.equals("*")) {
+            result = a * b;
+        } else if (operation.equals("/")) {
+            result = a / b;
+        }
+
+        output.writeInt(result);
+
+        socket.close();
+        serverSocket.close();
+    }
+}
+Klient
+import java.io.*;
+import java.net.*;
+
+public class CalculatorClient {
+
+    public static void main(String[] args) throws IOException {
+
+        Socket socket = new Socket("localhost", 5000);
+
+        DataInputStream input = new DataInputStream(socket.getInputStream());
+
+        DataOutputStream output = new DataOutputStream(socket.getOutputStream());
+
+        output.writeInt(10);
+        output.writeInt(5);
+        output.writeUTF("+");
+
+        int result = input.readInt();
+
+        System.out.println("Wynik: " + result);
+
+        socket.close();
+    }
+}
+46. Gotowiec: serwer logowania
+import java.io.*;
+import java.net.*;
+import java.util.*;
+
+public class LoginServer {
+
+    private static Map<String, String> users = new HashMap<>();
+
+    public static void main(String[] args) throws IOException {
+
+        users.put("admin", "1234");
+        users.put("klaudia", "haslo");
+
+        ServerSocket serverSocket = new ServerSocket(5000);
+
+        System.out.println("Serwer logowania działa");
+
+        Socket socket = serverSocket.accept();
+
+        BufferedReader input = new BufferedReader(
+                new InputStreamReader(socket.getInputStream())
+        );
+
+        PrintWriter output = new PrintWriter(
+                socket.getOutputStream(),
+                true
+        );
+
+        String login = input.readLine();
+        String password = input.readLine();
+
+        if (users.containsKey(login) && users.get(login).equals(password)) {
+            output.println("OK");
+        } else {
+            output.println("ERROR");
+        }
+
+        socket.close();
+        serverSocket.close();
+    }
+}
+Klient logowania
+import java.io.*;
+import java.net.*;
+import java.util.Scanner;
+
+public class LoginClient {
+
+    public static void main(String[] args) throws IOException {
+
+        Socket socket = new Socket("localhost", 5000);
+
+        BufferedReader input = new BufferedReader(
+                new InputStreamReader(socket.getInputStream())
+        );
+
+        PrintWriter output = new PrintWriter(
+                socket.getOutputStream(),
+                true
+        );
+
+        Scanner scanner = new Scanner(System.in);
+
+        System.out.print("Login: ");
+        String login = scanner.nextLine();
+
+        System.out.print("Hasło: ");
+        String password = scanner.nextLine();
+
+        output.println(login);
+        output.println(password);
+
+        String response = input.readLine();
+
+        if (response.equals("OK")) {
+            System.out.println("Zalogowano");
+        } else {
+            System.out.println("Błędne dane");
+        }
+
+        socket.close();
+    }
+}
+47. Gotowiec: wysyłanie pliku
+Serwer odbierający plik
+import java.io.*;
+import java.net.*;
+
+public class FileServer {
+
+    public static void main(String[] args) throws IOException {
+
+        ServerSocket serverSocket = new ServerSocket(5000);
+
+        System.out.println("Serwer czeka na plik");
+
+        Socket socket = serverSocket.accept();
+
+        InputStream input = socket.getInputStream();
+
+        FileOutputStream fileOutput = new FileOutputStream("odebrany_plik.txt");
+
+        byte[] buffer = new byte[4096];
+
+        int bytesRead;
+
+        while ((bytesRead = input.read(buffer)) != -1) {
+            fileOutput.write(buffer, 0, bytesRead);
+        }
+
+        fileOutput.close();
+        socket.close();
+        serverSocket.close();
+
+        System.out.println("Plik odebrany");
+    }
+}
+Klient wysyłający plik
+import java.io.*;
+import java.net.*;
+
+public class FileClient {
+
+    public static void main(String[] args) throws IOException {
+
+        Socket socket = new Socket("localhost", 5000);
+
+        OutputStream output = socket.getOutputStream();
+
+        FileInputStream fileInput = new FileInputStream("plik.txt");
+
+        byte[] buffer = new byte[4096];
+
+        int bytesRead;
+
+        while ((bytesRead = fileInput.read(buffer)) != -1) {
+            output.write(buffer, 0, bytesRead);
+        }
+
+        fileInput.close();
+        socket.close();
+
+        System.out.println("Plik wysłany");
+    }
+}
+48. Metody InputStream
+read()
+read(byte[] buffer)
+read(byte[] buffer, int offset, int length)
+close()
+
+Przykład:
+
+int data = input.read();
+
+czyta jeden bajt.
+
+Przykład:
+
+int bytesRead = input.read(buffer);
+
+czyta wiele bajtów do tablicy.
+
+49. Metody OutputStream
+write(int b)
+write(byte[] buffer)
+write(byte[] buffer, int offset, int length)
+flush()
+close()
+
+Przykład:
+
+output.write(buffer, 0, bytesRead);
+
+wysyła dokładnie tyle bajtów, ile zostało odczytane.
+
+50. Najważniejsze błędy początkujących
+Błąd 1: serwer nie działa, a klient próbuje się połączyć
+
+Najpierw uruchamiasz serwer.
+
+Dopiero potem klienta.
+
+Błąd 2: zły port
+
+Serwer:
+
+new ServerSocket(5000);
+
+Klient musi mieć:
+
+new Socket("localhost", 5000);
+
+Porty muszą być takie same.
+
+Błąd 3: brak true w PrintWriter
+
+Źle:
+
+PrintWriter output = new PrintWriter(socket.getOutputStream());
+
+Lepiej:
+
+PrintWriter output = new PrintWriter(socket.getOutputStream(), true);
+Błąd 4: readLine() czeka bez końca
+
+Jeśli jedna strona używa:
+
+readLine()
+
+to druga musi wysłać:
+
+println()
+Błąd 5: brak zamknięcia socketu
+
+Na końcu trzeba dać:
+
+socket.close();
+Błąd 6: jeden klient blokuje cały serwer
+
+Jeśli serwer ma obsługiwać wielu klientów, użyj wątków.
+
+51. Najważniejsza kolejność w programach
+Serwer
+ServerSocket
+accept()
+getInputStream()
+getOutputStream()
+read/write
+close()
+Klient
+Socket
+getInputStream()
+getOutputStream()
+write/read
+close()
+52. Miniściąga
+ServerSocket serverSocket = new ServerSocket(5000);
+Socket socket = serverSocket.accept();
+
+Serwer czeka na klienta.
+
+Socket socket = new Socket("localhost", 5000);
+
+Klient łączy się z serwerem.
+
+socket.getInputStream();
+
+Odbieranie danych.
+
+socket.getOutputStream();
+
+Wysyłanie danych.
+
+BufferedReader input = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+
+Czytanie tekstu.
+
+PrintWriter output = new PrintWriter(socket.getOutputStream(), true);
+
+Wysyłanie tekstu.
+
+input.readLine();
+
+Odczyt jednej linii.
+
+output.println("tekst");
+
+Wysłanie jednej linii.
+
+socket.close();
+
+Zamknięcie połączenia.
+
+53. Najważniejszy gotowy wzór na kolokwium
+Server.java
+import java.io.*;
+import java.net.*;
+
+public class Server {
+
+    public static void main(String[] args) {
+
+        try {
+            ServerSocket serverSocket = new ServerSocket(5000);
+
+            System.out.println("Serwer działa");
+
+            while (true) {
+                Socket socket = serverSocket.accept();
+
+                Thread thread = new Thread(new ClientHandler(socket));
+
+                thread.start();
+            }
+
+        } catch (IOException e) {
+            System.out.println("Błąd serwera: " + e.getMessage());
+        }
+    }
+}
+
+class ClientHandler implements Runnable {
+
+    private Socket socket;
+
+    public ClientHandler(Socket socket) {
+        this.socket = socket;
+    }
+
+    @Override
+    public void run() {
+
+        try {
+            BufferedReader input = new BufferedReader(
+                    new InputStreamReader(socket.getInputStream())
+            );
+
+            PrintWriter output = new PrintWriter(
+                    socket.getOutputStream(),
+                    true
+            );
+
+            String message;
+
+            while ((message = input.readLine()) != null) {
+                System.out.println("Klient: " + message);
+
+                output.println("Odebrano: " + message);
+
+                if (message.equalsIgnoreCase("exit")) {
+                    break;
+                }
+            }
+
+            socket.close();
+
+        } catch (IOException e) {
+            System.out.println("Błąd klienta: " + e.getMessage());
+        }
+    }
+}
+Client.java
+import java.io.*;
+import java.net.*;
+import java.util.Scanner;
+
+public class Client {
+
+    public static void main(String[] args) {
+
+        try {
+            Socket socket = new Socket("localhost", 5000);
+
+            BufferedReader input = new BufferedReader(
+                    new InputStreamReader(socket.getInputStream())
+            );
+
+            PrintWriter output = new PrintWriter(
+                    socket.getOutputStream(),
+                    true
+            );
+
+            Scanner scanner = new Scanner(System.in);
+
+            while (true) {
+                System.out.print("Ty: ");
+                String message = scanner.nextLine();
+
+                output.println(message);
+
+                String response = input.readLine();
+
+                System.out.println("Serwer: " + response);
+
+                if (message.equalsIgnoreCase("exit")) {
+                    break;
+                }
+            }
+
+            socket.close();
+
+        } catch (IOException e) {
+            System.out.println("Błąd klienta: " + e.getMessage());
+        }
+    }
+}
+54. Co trzeba zapamiętać najbardziej?
+
+Najważniejsze:
+
+ServerSocket robi serwer.
+Socket robi połączenie.
+accept() czeka na klienta.
+getInputStream() odbiera dane.
+getOutputStream() wysyła dane.
+BufferedReader + readLine() czyta tekst.
+PrintWriter + println() wysyła tekst.
+Thread pozwala obsłużyć wielu klientów.
+close() zamyka połączenie.
+
+Najważniejszy schemat:
+
+SERWER:
+ServerSocket → accept → input/output → read/write → close
+
+KLIENT:
+Socket → input/output → write/read → close
+
+To jest podstawa wszystkich zadań z serwerami i klientami w Javie.

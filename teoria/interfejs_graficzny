@@ -1,0 +1,1714 @@
+TWORZENIE INTERFEJSU GRAFICZNEGO W JAVIE — GUI
+1. Co to jest GUI?
+
+GUI, czyli Graphical User Interface, to interfejs graficzny użytkownika.
+
+Zamiast pisać wszystko w konsoli, tworzymy okna, przyciski, pola tekstowe, etykiety, listy, tabele itd.
+
+Przykład GUI:
+
+Okno programu
+ ├── napis
+ ├── pole tekstowe
+ ├── przycisk
+ └── wynik
+
+W Javie GUI można tworzyć głównie przez:
+
+Swing
+AWT
+JavaFX
+
+Najczęściej na zajęciach używa się:
+
+Swing
+2. Swing a AWT
+AWT
+
+AWT to starsza biblioteka graficzna.
+
+Pakiet:
+
+java.awt
+
+AWT zawiera m.in.:
+
+Frame
+Button
+Label
+TextField
+Panel
+LayoutManager
+Color
+Font
+Graphics
+Swing
+
+Swing to nowsza i częściej używana biblioteka.
+
+Pakiet:
+
+javax.swing
+
+Swing zawiera komponenty zaczynające się od litery J.
+
+Przykłady:
+
+JFrame
+JPanel
+JButton
+JLabel
+JTextField
+JTextArea
+JCheckBox
+JRadioButton
+JComboBox
+JList
+JTable
+JMenuBar
+JOptionPane
+3. Najważniejsza zasada
+
+W Swingu prawie wszystko wkładamy do okna.
+
+Najważniejsze okno to:
+
+JFrame
+
+Schemat:
+
+JFrame frame = new JFrame("Tytuł okna");
+frame.setSize(400, 300);
+frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+frame.setVisible(true);
+4. Najprostsze okno
+import javax.swing.*;
+
+public class Main {
+    public static void main(String[] args) {
+
+        JFrame frame = new JFrame("Moje okno");
+
+        frame.setSize(400, 300);
+
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
+        frame.setVisible(true);
+    }
+}
+5. Co oznaczają te linie?
+JFrame frame = new JFrame("Moje okno");
+
+Tworzy nowe okno z tytułem "Moje okno".
+
+frame.setSize(400, 300);
+
+Ustawia rozmiar okna:
+
+szerokość: 400 pikseli
+wysokość: 300 pikseli
+frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
+Ustawia, że po kliknięciu X program się zamknie.
+
+frame.setVisible(true);
+
+Pokazuje okno.
+
+Bez tego okno istnieje, ale nie będzie widoczne.
+
+6. JFrame — najważniejsze metody
+setSize(width, height)
+setTitle("tekst")
+setVisible(true/false)
+setDefaultCloseOperation(...)
+setLocation(x, y)
+setLocationRelativeTo(null)
+setResizable(true/false)
+setLayout(...)
+add(...)
+remove(...)
+pack()
+repaint()
+revalidate()
+getContentPane()
+setSize()
+
+Ustawia rozmiar okna.
+
+frame.setSize(500, 400);
+setTitle()
+
+Zmienia tytuł okna.
+
+frame.setTitle("Nowy tytuł");
+setVisible()
+
+Pokazuje albo ukrywa okno.
+
+frame.setVisible(true);
+setDefaultCloseOperation()
+
+Ustawia, co ma się stać po zamknięciu okna.
+
+Opcje:
+
+JFrame.EXIT_ON_CLOSE
+JFrame.DISPOSE_ON_CLOSE
+JFrame.HIDE_ON_CLOSE
+JFrame.DO_NOTHING_ON_CLOSE
+
+Najczęściej:
+
+frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+setLocationRelativeTo(null)
+
+Ustawia okno na środku ekranu.
+
+frame.setLocationRelativeTo(null);
+setResizable(false)
+
+Blokuje zmianę rozmiaru okna.
+
+frame.setResizable(false);
+add()
+
+Dodaje komponent do okna.
+
+frame.add(button);
+pack()
+
+Dopasowuje rozmiar okna do zawartości.
+
+frame.pack();
+7. JPanel
+
+JPanel to panel, czyli pojemnik na elementy.
+
+Najczęściej nie dodajemy wszystkiego bezpośrednio do JFrame, tylko do JPanel.
+
+Schemat:
+
+JPanel panel = new JPanel();
+
+panel.add(button);
+panel.add(label);
+
+frame.add(panel);
+Najprostszy JPanel
+import javax.swing.*;
+
+public class Main {
+    public static void main(String[] args) {
+
+        JFrame frame = new JFrame("Panel");
+
+        JPanel panel = new JPanel();
+
+        JButton button = new JButton("Kliknij");
+
+        panel.add(button);
+
+        frame.add(panel);
+
+        frame.setSize(400, 300);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true);
+    }
+}
+8. JPanel — najważniejsze metody
+add(component)
+remove(component)
+removeAll()
+setLayout(layout)
+setBackground(color)
+setPreferredSize(dimension)
+repaint()
+revalidate()
+setBackground()
+
+Ustawia kolor tła.
+
+panel.setBackground(Color.PINK);
+
+Trzeba zaimportować:
+
+import java.awt.Color;
+9. JButton
+
+JButton to przycisk.
+
+JButton button = new JButton("Kliknij mnie");
+
+Dodanie do panelu:
+
+panel.add(button);
+JButton — najważniejsze metody
+setText("tekst")
+getText()
+setEnabled(true/false)
+setVisible(true/false)
+addActionListener(...)
+setBackground(color)
+setForeground(color)
+setFont(font)
+setToolTipText("podpowiedź")
+Przykład JButton
+JButton button = new JButton("Zapisz");
+
+button.setText("Kliknij");
+
+button.setEnabled(true);
+
+button.setToolTipText("To jest przycisk");
+10. Obsługa kliknięcia przycisku
+
+Najważniejsza metoda:
+
+addActionListener()
+
+Przykład:
+
+button.addActionListener(e -> {
+    System.out.println("Kliknięto przycisk");
+});
+
+Całość:
+
+import javax.swing.*;
+
+public class Main {
+    public static void main(String[] args) {
+
+        JFrame frame = new JFrame("Przycisk");
+
+        JButton button = new JButton("Kliknij");
+
+        button.addActionListener(e -> {
+            System.out.println("Kliknięto!");
+        });
+
+        frame.add(button);
+
+        frame.setSize(300, 200);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true);
+    }
+}
+11. JLabel
+
+JLabel to napis/etykieta.
+
+JLabel label = new JLabel("To jest napis");
+JLabel — metody
+setText("tekst")
+getText()
+setFont(font)
+setForeground(color)
+setHorizontalAlignment(...)
+setVerticalAlignment(...)
+setIcon(icon)
+Przykład
+JLabel label = new JLabel("Imię:");
+label.setText("Podaj imię:");
+12. JTextField
+
+JTextField to jednowierszowe pole tekstowe.
+
+JTextField textField = new JTextField(20);
+
+Liczba 20 oznacza orientacyjną szerokość pola.
+
+JTextField — metody
+getText()
+setText("tekst")
+setEditable(true/false)
+setEnabled(true/false)
+setColumns(number)
+addActionListener(...)
+Przykład
+JTextField field = new JTextField(20);
+
+String text = field.getText();
+
+field.setText("Nowy tekst");
+13. Gotowiec: pobieranie tekstu z pola
+import javax.swing.*;
+
+public class Main {
+    public static void main(String[] args) {
+
+        JFrame frame = new JFrame("Pole tekstowe");
+
+        JPanel panel = new JPanel();
+
+        JLabel label = new JLabel("Podaj imię:");
+
+        JTextField field = new JTextField(15);
+
+        JButton button = new JButton("Pokaż");
+
+        JLabel result = new JLabel("Wynik:");
+
+        button.addActionListener(e -> {
+            String name = field.getText();
+
+            result.setText("Witaj, " + name);
+        });
+
+        panel.add(label);
+        panel.add(field);
+        panel.add(button);
+        panel.add(result);
+
+        frame.add(panel);
+
+        frame.setSize(400, 200);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true);
+    }
+}
+14. JTextArea
+
+JTextArea to większe pole tekstowe, wielowierszowe.
+
+JTextArea area = new JTextArea(10, 30);
+
+Oznacza:
+
+10 wierszy
+30 kolumn
+JTextArea — metody
+getText()
+setText("tekst")
+append("tekst")
+setEditable(true/false)
+setLineWrap(true)
+setWrapStyleWord(true)
+Przykład
+JTextArea area = new JTextArea(10, 30);
+
+area.append("Nowa linia\n");
+15. JScrollPane
+
+Jeśli tekstu jest dużo, dodajemy przewijanie.
+
+JScrollPane scrollPane = new JScrollPane(area);
+
+Przykład:
+
+JTextArea area = new JTextArea(10, 30);
+
+JScrollPane scrollPane = new JScrollPane(area);
+
+panel.add(scrollPane);
+16. Gotowiec: JTextArea z przyciskiem
+import javax.swing.*;
+
+public class Main {
+    public static void main(String[] args) {
+
+        JFrame frame = new JFrame("Notatnik");
+
+        JPanel panel = new JPanel();
+
+        JTextArea area = new JTextArea(10, 30);
+
+        JButton button = new JButton("Dodaj tekst");
+
+        button.addActionListener(e -> {
+            area.append("Nowa wiadomość\n");
+        });
+
+        JScrollPane scrollPane = new JScrollPane(area);
+
+        panel.add(scrollPane);
+        panel.add(button);
+
+        frame.add(panel);
+
+        frame.setSize(500, 300);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true);
+    }
+}
+17. JPasswordField
+
+Pole do hasła.
+
+JPasswordField passwordField = new JPasswordField(20);
+
+Odczyt:
+
+char[] password = passwordField.getPassword();
+
+Często zamienia się na String:
+
+String password = new String(passwordField.getPassword());
+18. Gotowiec: formularz logowania
+import javax.swing.*;
+
+public class LoginForm {
+    public static void main(String[] args) {
+
+        JFrame frame = new JFrame("Logowanie");
+
+        JPanel panel = new JPanel();
+
+        JLabel loginLabel = new JLabel("Login:");
+        JTextField loginField = new JTextField(15);
+
+        JLabel passwordLabel = new JLabel("Hasło:");
+        JPasswordField passwordField = new JPasswordField(15);
+
+        JButton button = new JButton("Zaloguj");
+
+        JLabel result = new JLabel("");
+
+        button.addActionListener(e -> {
+            String login = loginField.getText();
+            String password = new String(passwordField.getPassword());
+
+            if (login.equals("admin") && password.equals("1234")) {
+                result.setText("Zalogowano poprawnie");
+            } else {
+                result.setText("Błędny login lub hasło");
+            }
+        });
+
+        panel.add(loginLabel);
+        panel.add(loginField);
+        panel.add(passwordLabel);
+        panel.add(passwordField);
+        panel.add(button);
+        panel.add(result);
+
+        frame.add(panel);
+
+        frame.setSize(300, 250);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true);
+    }
+}
+19. Layouty, czyli układ elementów
+
+Layout decyduje, jak elementy układają się w oknie.
+
+Najważniejsze layouty:
+
+FlowLayout
+BorderLayout
+GridLayout
+BoxLayout
+GridBagLayout
+null layout
+20. FlowLayout
+
+Domyślny layout dla JPanel.
+
+Układa elementy obok siebie.
+
+panel.setLayout(new FlowLayout());
+
+Przykład:
+
+[Przycisk 1] [Przycisk 2] [Przycisk 3]
+FlowLayout — opcje
+new FlowLayout()
+new FlowLayout(FlowLayout.LEFT)
+new FlowLayout(FlowLayout.CENTER)
+new FlowLayout(FlowLayout.RIGHT)
+new FlowLayout(FlowLayout.LEFT, 10, 20)
+
+Ostatnie oznacza:
+
+wyrównanie do lewej
+odstęp poziomy 10
+odstęp pionowy 20
+21. BorderLayout
+
+Dzieli okno na 5 części:
+
+NORTH
+SOUTH
+EAST
+WEST
+CENTER
+
+Schemat:
+
+frame.setLayout(new BorderLayout());
+
+frame.add(button, BorderLayout.NORTH);
+frame.add(label, BorderLayout.CENTER);
+Gotowiec BorderLayout
+import javax.swing.*;
+import java.awt.*;
+
+public class Main {
+    public static void main(String[] args) {
+
+        JFrame frame = new JFrame("BorderLayout");
+
+        frame.setLayout(new BorderLayout());
+
+        frame.add(new JButton("Góra"), BorderLayout.NORTH);
+        frame.add(new JButton("Dół"), BorderLayout.SOUTH);
+        frame.add(new JButton("Lewo"), BorderLayout.WEST);
+        frame.add(new JButton("Prawo"), BorderLayout.EAST);
+        frame.add(new JButton("Środek"), BorderLayout.CENTER);
+
+        frame.setSize(400, 300);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true);
+    }
+}
+22. GridLayout
+
+Układa elementy w siatce.
+
+panel.setLayout(new GridLayout(3, 2));
+
+Oznacza:
+
+3 wiersze
+2 kolumny
+Gotowiec GridLayout
+import javax.swing.*;
+import java.awt.*;
+
+public class Main {
+    public static void main(String[] args) {
+
+        JFrame frame = new JFrame("GridLayout");
+
+        JPanel panel = new JPanel();
+
+        panel.setLayout(new GridLayout(3, 2));
+
+        panel.add(new JButton("1"));
+        panel.add(new JButton("2"));
+        panel.add(new JButton("3"));
+        panel.add(new JButton("4"));
+        panel.add(new JButton("5"));
+        panel.add(new JButton("6"));
+
+        frame.add(panel);
+
+        frame.setSize(300, 300);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true);
+    }
+}
+23. Kalkulator — gotowy układ GridLayout
+import javax.swing.*;
+import java.awt.*;
+
+public class CalculatorLayout {
+    public static void main(String[] args) {
+
+        JFrame frame = new JFrame("Kalkulator");
+
+        JPanel panel = new JPanel();
+
+        panel.setLayout(new GridLayout(4, 4));
+
+        String[] buttons = {
+                "7", "8", "9", "/",
+                "4", "5", "6", "*",
+                "1", "2", "3", "-",
+                "0", ".", "=", "+"
+        };
+
+        for (String text : buttons) {
+            panel.add(new JButton(text));
+        }
+
+        frame.add(panel);
+
+        frame.setSize(300, 300);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true);
+    }
+}
+24. BoxLayout
+
+Układa elementy pionowo albo poziomo.
+
+Pionowo:
+
+panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+
+Poziomo:
+
+panel.setLayout(new BoxLayout(panel, BoxLayout.X_AXIS));
+25. Null layout
+
+Pozwala ręcznie ustawiać pozycje.
+
+frame.setLayout(null);
+
+Potem ustawiasz elementy przez:
+
+button.setBounds(x, y, width, height);
+
+Przykład:
+
+button.setBounds(50, 100, 120, 30);
+
+Oznacza:
+
+x = 50
+y = 100
+szerokość = 120
+wysokość = 30
+Gotowiec null layout
+import javax.swing.*;
+
+public class Main {
+    public static void main(String[] args) {
+
+        JFrame frame = new JFrame("Null layout");
+
+        frame.setLayout(null);
+
+        JButton button = new JButton("Kliknij");
+
+        button.setBounds(100, 80, 120, 30);
+
+        frame.add(button);
+
+        frame.setSize(400, 300);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true);
+    }
+}
+26. JOptionPane
+
+JOptionPane tworzy gotowe okienka dialogowe.
+
+Komunikat
+JOptionPane.showMessageDialog(null, "To jest komunikat");
+Błąd
+JOptionPane.showMessageDialog(
+        null,
+        "Wystąpił błąd",
+        "Błąd",
+        JOptionPane.ERROR_MESSAGE
+);
+Pytanie tekstowe
+String name = JOptionPane.showInputDialog("Podaj imię:");
+Potwierdzenie
+int result = JOptionPane.showConfirmDialog(
+        null,
+        "Czy na pewno?"
+);
+
+Zwraca np.:
+
+JOptionPane.YES_OPTION
+JOptionPane.NO_OPTION
+JOptionPane.CANCEL_OPTION
+27. Gotowiec JOptionPane
+import javax.swing.*;
+
+public class Main {
+    public static void main(String[] args) {
+
+        String name = JOptionPane.showInputDialog("Podaj imię:");
+
+        JOptionPane.showMessageDialog(null, "Cześć, " + name);
+    }
+}
+28. JCheckBox
+
+Pole wyboru, które można zaznaczyć albo odznaczyć.
+
+JCheckBox checkBox = new JCheckBox("Akceptuję regulamin");
+Metody
+isSelected()
+setSelected(true/false)
+setText("tekst")
+addActionListener(...)
+Gotowiec JCheckBox
+import javax.swing.*;
+
+public class Main {
+    public static void main(String[] args) {
+
+        JFrame frame = new JFrame("CheckBox");
+
+        JPanel panel = new JPanel();
+
+        JCheckBox checkBox = new JCheckBox("Akceptuję regulamin");
+
+        JButton button = new JButton("Sprawdź");
+
+        JLabel result = new JLabel("");
+
+        button.addActionListener(e -> {
+            if (checkBox.isSelected()) {
+                result.setText("Zaznaczono");
+            } else {
+                result.setText("Nie zaznaczono");
+            }
+        });
+
+        panel.add(checkBox);
+        panel.add(button);
+        panel.add(result);
+
+        frame.add(panel);
+
+        frame.setSize(300, 200);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true);
+    }
+}
+29. JRadioButton
+
+Radio button służy do wyboru jednej opcji z kilku.
+
+Musimy użyć:
+
+ButtonGroup
+
+żeby dało się wybrać tylko jedną opcję.
+
+Gotowiec JRadioButton
+import javax.swing.*;
+
+public class Main {
+    public static void main(String[] args) {
+
+        JFrame frame = new JFrame("RadioButton");
+
+        JPanel panel = new JPanel();
+
+        JRadioButton woman = new JRadioButton("Kobieta");
+        JRadioButton man = new JRadioButton("Mężczyzna");
+
+        ButtonGroup group = new ButtonGroup();
+
+        group.add(woman);
+        group.add(man);
+
+        JButton button = new JButton("Sprawdź");
+
+        JLabel result = new JLabel("");
+
+        button.addActionListener(e -> {
+            if (woman.isSelected()) {
+                result.setText("Wybrano: kobieta");
+            } else if (man.isSelected()) {
+                result.setText("Wybrano: mężczyzna");
+            } else {
+                result.setText("Nic nie wybrano");
+            }
+        });
+
+        panel.add(woman);
+        panel.add(man);
+        panel.add(button);
+        panel.add(result);
+
+        frame.add(panel);
+
+        frame.setSize(350, 200);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true);
+    }
+}
+30. JComboBox
+
+Lista rozwijana.
+
+JComboBox<String> comboBox = new JComboBox<>();
+
+Dodawanie elementów:
+
+comboBox.addItem("Polska");
+comboBox.addItem("Niemcy");
+comboBox.addItem("Francja");
+
+Odczyt:
+
+String selected = (String) comboBox.getSelectedItem();
+Gotowiec JComboBox
+import javax.swing.*;
+
+public class Main {
+    public static void main(String[] args) {
+
+        JFrame frame = new JFrame("ComboBox");
+
+        JPanel panel = new JPanel();
+
+        JComboBox<String> comboBox = new JComboBox<>();
+
+        comboBox.addItem("Polska");
+        comboBox.addItem("Niemcy");
+        comboBox.addItem("Francja");
+
+        JButton button = new JButton("Wybierz");
+
+        JLabel result = new JLabel("");
+
+        button.addActionListener(e -> {
+            String country = (String) comboBox.getSelectedItem();
+
+            result.setText("Wybrano: " + country);
+        });
+
+        panel.add(comboBox);
+        panel.add(button);
+        panel.add(result);
+
+        frame.add(panel);
+
+        frame.setSize(350, 200);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true);
+    }
+}
+31. JList
+
+Lista elementów.
+
+String[] names = {"Ala", "Ola", "Ela"};
+
+JList<String> list = new JList<>(names);
+
+Odczyt:
+
+String selected = list.getSelectedValue();
+32. Gotowiec JList
+import javax.swing.*;
+
+public class Main {
+    public static void main(String[] args) {
+
+        JFrame frame = new JFrame("Lista");
+
+        JPanel panel = new JPanel();
+
+        String[] names = {"Ala", "Ola", "Ela"};
+
+        JList<String> list = new JList<>(names);
+
+        JButton button = new JButton("Pokaż");
+
+        JLabel result = new JLabel("");
+
+        button.addActionListener(e -> {
+            String selected = list.getSelectedValue();
+
+            result.setText("Wybrano: " + selected);
+        });
+
+        panel.add(new JScrollPane(list));
+        panel.add(button);
+        panel.add(result);
+
+        frame.add(panel);
+
+        frame.setSize(300, 250);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true);
+    }
+}
+33. JTable
+
+Tabela.
+
+String[] columns = {"Imię", "Wiek"};
+
+Object[][] data = {
+        {"Ala", 20},
+        {"Ola", 25}
+};
+
+JTable table = new JTable(data, columns);
+Gotowiec JTable
+import javax.swing.*;
+
+public class Main {
+    public static void main(String[] args) {
+
+        JFrame frame = new JFrame("Tabela");
+
+        String[] columns = {"Imię", "Wiek"};
+
+        Object[][] data = {
+                {"Ala", 20},
+                {"Ola", 25},
+                {"Ela", 30}
+        };
+
+        JTable table = new JTable(data, columns);
+
+        JScrollPane scrollPane = new JScrollPane(table);
+
+        frame.add(scrollPane);
+
+        frame.setSize(400, 300);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true);
+    }
+}
+34. JMenuBar — menu górne
+
+Menu typu:
+
+Plik | Edycja | Pomoc
+Gotowiec menu
+import javax.swing.*;
+
+public class Main {
+    public static void main(String[] args) {
+
+        JFrame frame = new JFrame("Menu");
+
+        JMenuBar menuBar = new JMenuBar();
+
+        JMenu fileMenu = new JMenu("Plik");
+
+        JMenuItem openItem = new JMenuItem("Otwórz");
+        JMenuItem exitItem = new JMenuItem("Zamknij");
+
+        exitItem.addActionListener(e -> {
+            System.exit(0);
+        });
+
+        fileMenu.add(openItem);
+        fileMenu.add(exitItem);
+
+        menuBar.add(fileMenu);
+
+        frame.setJMenuBar(menuBar);
+
+        frame.setSize(400, 300);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true);
+    }
+}
+35. Zdarzenia
+
+Zdarzenie to coś, co robi użytkownik.
+
+Przykłady:
+
+kliknięcie przycisku
+wpisanie tekstu
+zaznaczenie checkboxa
+wybór z listy
+ruch myszką
+naciśnięcie klawisza
+
+Najczęstsze listenery:
+
+ActionListener
+MouseListener
+KeyListener
+ItemListener
+ChangeListener
+WindowListener
+36. ActionListener
+
+Najważniejszy listener.
+
+Używany przy:
+
+JButton
+JTextField
+JMenuItem
+
+Schemat:
+
+button.addActionListener(e -> {
+    // kod po kliknięciu
+});
+37. MouseListener
+
+Obsługa myszy.
+
+component.addMouseListener(new MouseAdapter() {
+    @Override
+    public void mouseClicked(MouseEvent e) {
+        System.out.println("Kliknięto myszą");
+    }
+});
+
+Trzeba zaimportować:
+
+import java.awt.event.*;
+38. KeyListener
+
+Obsługa klawiatury.
+
+field.addKeyListener(new KeyAdapter() {
+    @Override
+    public void keyPressed(KeyEvent e) {
+        System.out.println("Naciśnięto klawisz");
+    }
+});
+39. Kolory
+
+Import:
+
+import java.awt.Color;
+
+Przykłady:
+
+Color.RED
+Color.BLUE
+Color.GREEN
+Color.BLACK
+Color.WHITE
+Color.PINK
+Color.YELLOW
+Color.GRAY
+
+Własny kolor:
+
+new Color(255, 100, 50)
+Przykład kolorów
+panel.setBackground(Color.PINK);
+
+button.setBackground(Color.BLACK);
+
+button.setForeground(Color.WHITE);
+40. Czcionki
+
+Import:
+
+import java.awt.Font;
+
+Schemat:
+
+label.setFont(new Font("Arial", Font.BOLD, 20));
+
+Opcje:
+
+Font.PLAIN
+Font.BOLD
+Font.ITALIC
+41. Gotowiec kolor + czcionka
+import javax.swing.*;
+import java.awt.*;
+
+public class Main {
+    public static void main(String[] args) {
+
+        JFrame frame = new JFrame("Style");
+
+        JLabel label = new JLabel("Witaj!");
+
+        label.setFont(new Font("Arial", Font.BOLD, 30));
+
+        label.setForeground(Color.BLUE);
+
+        frame.add(label);
+
+        frame.setSize(300, 200);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true);
+    }
+}
+42. Obrazki w GUI
+
+Do obrazków używamy:
+
+ImageIcon
+
+Schemat:
+
+ImageIcon icon = new ImageIcon("obrazek.png");
+
+JLabel label = new JLabel(icon);
+43. Gotowiec z obrazkiem
+import javax.swing.*;
+
+public class Main {
+    public static void main(String[] args) {
+
+        JFrame frame = new JFrame("Obrazek");
+
+        ImageIcon icon = new ImageIcon("obrazek.png");
+
+        JLabel label = new JLabel(icon);
+
+        frame.add(label);
+
+        frame.setSize(500, 400);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true);
+    }
+}
+44. Rysowanie w Javie — Graphics
+
+Do rysowania tworzy się własny panel i nadpisuje metodę:
+
+paintComponent(Graphics g)
+Gotowiec rysowania
+import javax.swing.*;
+import java.awt.*;
+
+public class DrawingExample {
+
+    public static void main(String[] args) {
+
+        JFrame frame = new JFrame("Rysowanie");
+
+        MyPanel panel = new MyPanel();
+
+        frame.add(panel);
+
+        frame.setSize(500, 400);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true);
+    }
+}
+
+class MyPanel extends JPanel {
+
+    @Override
+    protected void paintComponent(Graphics g) {
+        super.paintComponent(g);
+
+        g.drawLine(50, 50, 200, 50);
+
+        g.drawRect(50, 100, 100, 80);
+
+        g.fillOval(200, 100, 100, 100);
+
+        g.drawString("Tekst", 50, 250);
+    }
+}
+45. Metody Graphics
+drawLine(x1, y1, x2, y2)
+drawRect(x, y, width, height)
+fillRect(x, y, width, height)
+drawOval(x, y, width, height)
+fillOval(x, y, width, height)
+drawString("tekst", x, y)
+setColor(color)
+drawImage(image, x, y, observer)
+46. repaint()
+
+Jeśli coś się zmienia na ekranie, trzeba odświeżyć panel:
+
+repaint();
+
+Przykład:
+
+x = x + 10;
+repaint();
+47. Gotowiec: kliknięcie przesuwa kółko
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+
+public class MoveCircle {
+
+    public static void main(String[] args) {
+
+        JFrame frame = new JFrame("Kółko");
+
+        CirclePanel panel = new CirclePanel();
+
+        frame.add(panel);
+
+        frame.setSize(500, 400);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true);
+    }
+}
+
+class CirclePanel extends JPanel {
+
+    private int x = 50;
+    private int y = 50;
+
+    public CirclePanel() {
+        addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                x = e.getX();
+                y = e.getY();
+
+                repaint();
+            }
+        });
+    }
+
+    @Override
+    protected void paintComponent(Graphics g) {
+        super.paintComponent(g);
+
+        g.fillOval(x, y, 50, 50);
+    }
+}
+48. Timer
+
+Timer pozwala wykonywać kod co jakiś czas, np. animacja.
+
+Timer timer = new Timer(1000, e -> {
+    System.out.println("Minęła sekunda");
+});
+timer.start();
+
+1000 oznacza 1000 ms, czyli 1 sekundę.
+
+49. Gotowiec: animacja
+import javax.swing.*;
+import java.awt.*;
+
+public class AnimationExample {
+
+    public static void main(String[] args) {
+
+        JFrame frame = new JFrame("Animacja");
+
+        AnimationPanel panel = new AnimationPanel();
+
+        frame.add(panel);
+
+        frame.setSize(500, 300);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true);
+    }
+}
+
+class AnimationPanel extends JPanel {
+
+    private int x = 0;
+
+    public AnimationPanel() {
+        Timer timer = new Timer(20, e -> {
+            x++;
+
+            if (x > getWidth()) {
+                x = 0;
+            }
+
+            repaint();
+        });
+
+        timer.start();
+    }
+
+    @Override
+    protected void paintComponent(Graphics g) {
+        super.paintComponent(g);
+
+        g.fillOval(x, 100, 50, 50);
+    }
+}
+50. Klasa okna jako osobna klasa
+
+Lepszy schemat niż wszystko w main.
+
+import javax.swing.*;
+
+public class MyWindow extends JFrame {
+
+    public MyWindow() {
+        setTitle("Moje okno");
+        setSize(400, 300);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
+        JButton button = new JButton("Kliknij");
+
+        add(button);
+
+        setVisible(true);
+    }
+
+    public static void main(String[] args) {
+        new MyWindow();
+    }
+}
+51. Gotowy schemat aplikacji GUI
+import javax.swing.*;
+import java.awt.*;
+
+public class App extends JFrame {
+
+    private JTextField field;
+    private JLabel result;
+
+    public App() {
+        setTitle("Aplikacja");
+        setSize(400, 300);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+
+        JPanel panel = new JPanel();
+
+        panel.setLayout(new FlowLayout());
+
+        JLabel label = new JLabel("Podaj tekst:");
+
+        field = new JTextField(15);
+
+        JButton button = new JButton("OK");
+
+        result = new JLabel("Wynik:");
+
+        button.addActionListener(e -> {
+            String text = field.getText();
+
+            result.setText("Wpisałaś: " + text);
+        });
+
+        panel.add(label);
+        panel.add(field);
+        panel.add(button);
+        panel.add(result);
+
+        add(panel);
+
+        setVisible(true);
+    }
+
+    public static void main(String[] args) {
+        new App();
+    }
+}
+52. Formularz danych osobowych — gotowiec
+import javax.swing.*;
+import java.awt.*;
+
+public class PersonForm extends JFrame {
+
+    public PersonForm() {
+        setTitle("Formularz");
+        setSize(400, 300);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+
+        JPanel panel = new JPanel(new GridLayout(5, 2, 10, 10));
+
+        JLabel nameLabel = new JLabel("Imię:");
+        JTextField nameField = new JTextField();
+
+        JLabel surnameLabel = new JLabel("Nazwisko:");
+        JTextField surnameField = new JTextField();
+
+        JLabel ageLabel = new JLabel("Wiek:");
+        JTextField ageField = new JTextField();
+
+        JButton button = new JButton("Zapisz");
+
+        JLabel result = new JLabel("");
+
+        button.addActionListener(e -> {
+            String name = nameField.getText();
+            String surname = surnameField.getText();
+            String age = ageField.getText();
+
+            result.setText(name + " " + surname + ", wiek: " + age);
+        });
+
+        panel.add(nameLabel);
+        panel.add(nameField);
+
+        panel.add(surnameLabel);
+        panel.add(surnameField);
+
+        panel.add(ageLabel);
+        panel.add(ageField);
+
+        panel.add(button);
+        panel.add(result);
+
+        add(panel);
+
+        setVisible(true);
+    }
+
+    public static void main(String[] args) {
+        new PersonForm();
+    }
+}
+53. Kalkulator — prosty gotowiec
+import javax.swing.*;
+import java.awt.*;
+
+public class Calculator extends JFrame {
+
+    public Calculator() {
+        setTitle("Kalkulator");
+        setSize(300, 250);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+
+        JPanel panel = new JPanel(new GridLayout(5, 2, 5, 5));
+
+        JTextField firstField = new JTextField();
+        JTextField secondField = new JTextField();
+
+        JButton addButton = new JButton("+");
+        JButton subButton = new JButton("-");
+        JButton mulButton = new JButton("*");
+        JButton divButton = new JButton("/");
+
+        JLabel result = new JLabel("Wynik:");
+
+        panel.add(new JLabel("Liczba 1:"));
+        panel.add(firstField);
+
+        panel.add(new JLabel("Liczba 2:"));
+        panel.add(secondField);
+
+        panel.add(addButton);
+        panel.add(subButton);
+
+        panel.add(mulButton);
+        panel.add(divButton);
+
+        panel.add(result);
+
+        addButton.addActionListener(e -> {
+            double a = Double.parseDouble(firstField.getText());
+            double b = Double.parseDouble(secondField.getText());
+
+            result.setText("Wynik: " + (a + b));
+        });
+
+        subButton.addActionListener(e -> {
+            double a = Double.parseDouble(firstField.getText());
+            double b = Double.parseDouble(secondField.getText());
+
+            result.setText("Wynik: " + (a - b));
+        });
+
+        mulButton.addActionListener(e -> {
+            double a = Double.parseDouble(firstField.getText());
+            double b = Double.parseDouble(secondField.getText());
+
+            result.setText("Wynik: " + (a * b));
+        });
+
+        divButton.addActionListener(e -> {
+            double a = Double.parseDouble(firstField.getText());
+            double b = Double.parseDouble(secondField.getText());
+
+            if (b == 0) {
+                result.setText("Nie dziel przez zero");
+            } else {
+                result.setText("Wynik: " + (a / b));
+            }
+        });
+
+        add(panel);
+
+        setVisible(true);
+    }
+
+    public static void main(String[] args) {
+        new Calculator();
+    }
+}
+54. Walidacja danych
+
+Jeżeli pobierasz liczby z pola tekstowego, musisz uważać, bo użytkownik może wpisać tekst.
+
+Źle:
+
+int age = Integer.parseInt(field.getText());
+
+jeśli wpisze "abc", program się wywali.
+
+Dobrze:
+
+try {
+    int age = Integer.parseInt(field.getText());
+
+    result.setText("Wiek: " + age);
+
+} catch (NumberFormatException e) {
+    result.setText("Podaj poprawną liczbę");
+}
+55. Gotowiec walidacji
+button.addActionListener(e -> {
+    try {
+        int number = Integer.parseInt(field.getText());
+
+        result.setText("Liczba: " + number);
+
+    } catch (NumberFormatException ex) {
+        result.setText("To nie jest liczba");
+    }
+});
+56. Najważniejsze gotowe schematy
+Okno
+JFrame frame = new JFrame("Tytuł");
+frame.setSize(400, 300);
+frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+frame.setVisible(true);
+Panel
+JPanel panel = new JPanel();
+frame.add(panel);
+Przycisk
+JButton button = new JButton("Kliknij");
+panel.add(button);
+Kliknięcie
+button.addActionListener(e -> {
+    // kod
+});
+Etykieta
+JLabel label = new JLabel("Tekst");
+panel.add(label);
+Pole tekstowe
+JTextField field = new JTextField(15);
+panel.add(field);
+
+String text = field.getText();
+Ustawienie tekstu
+label.setText("Nowy tekst");
+TextArea
+JTextArea area = new JTextArea(10, 30);
+JScrollPane scroll = new JScrollPane(area);
+panel.add(scroll);
+Checkbox
+JCheckBox box = new JCheckBox("Opcja");
+
+if (box.isSelected()) {
+    // zaznaczono
+}
+ComboBox
+JComboBox<String> combo = new JComboBox<>();
+combo.addItem("Opcja 1");
+
+String value = (String) combo.getSelectedItem();
+RadioButton
+JRadioButton a = new JRadioButton("A");
+JRadioButton b = new JRadioButton("B");
+
+ButtonGroup group = new ButtonGroup();
+group.add(a);
+group.add(b);
+JOptionPane
+JOptionPane.showMessageDialog(null, "Komunikat");
+57. Najważniejsze rzeczy do zapamiętania
+JFrame = okno
+JPanel = panel/pojemnik
+JButton = przycisk
+JLabel = napis
+JTextField = pole tekstowe
+JTextArea = duże pole tekstowe
+JPasswordField = pole hasła
+JCheckBox = checkbox
+JRadioButton = opcja jednokrotnego wyboru
+JComboBox = lista rozwijana
+JList = lista
+JTable = tabela
+JOptionPane = gotowe okienka
+Layout = sposób ułożenia elementów
+ActionListener = reakcja na kliknięcie
+repaint() = odświeżenie rysowania
+paintComponent() = własne rysowanie
+58. Najważniejszy schemat na kolokwium
+import javax.swing.*;
+import java.awt.*;
+
+public class Main extends JFrame {
+
+    private JTextField field;
+    private JLabel result;
+
+    public Main() {
+        setTitle("Moja aplikacja");
+        setSize(400, 300);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+
+        JPanel panel = new JPanel(new FlowLayout());
+
+        JLabel label = new JLabel("Podaj tekst:");
+
+        field = new JTextField(15);
+
+        JButton button = new JButton("Kliknij");
+
+        result = new JLabel("Wynik:");
+
+        button.addActionListener(e -> {
+            String text = field.getText();
+
+            result.setText("Wpisałaś: " + text);
+        });
+
+        panel.add(label);
+        panel.add(field);
+        panel.add(button);
+        panel.add(result);
+
+        add(panel);
+
+        setVisible(true);
+    }
+
+    public static void main(String[] args) {
+        new Main();
+    }
+}
+59. Kolejność tworzenia GUI
+
+Najczęściej:
+
+1. Tworzysz klasę extends JFrame.
+2. W konstruktorze ustawiasz tytuł, rozmiar i zamykanie.
+3. Tworzysz JPanel.
+4. Ustawiasz layout.
+5. Tworzysz komponenty.
+6. Dodajesz listenery.
+7. Dodajesz komponenty do panelu.
+8. Dodajesz panel do okna.
+9. setVisible(true).
+60. Miniściąga końcowa
+JFrame frame = new JFrame("Okno");
+
+tworzy okno.
+
+JPanel panel = new JPanel();
+
+tworzy panel.
+
+JButton button = new JButton("OK");
+
+tworzy przycisk.
+
+JLabel label = new JLabel("Tekst");
+
+tworzy napis.
+
+JTextField field = new JTextField(15);
+
+tworzy pole tekstowe.
+
+button.addActionListener(e -> {});
+
+obsługuje kliknięcie.
+
+field.getText();
+
+pobiera tekst.
+
+label.setText("Nowy tekst");
+
+zmienia napis.
+
+panel.add(component);
+
+dodaje element do panelu.
+
+frame.add(panel);
+
+dodaje panel do okna.
+
+frame.setVisible(true);
+
+pokazuje okno.
